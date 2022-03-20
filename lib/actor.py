@@ -18,6 +18,13 @@ OUTPUT_INDEX = "site/index.html"
 OUTPUT_LIST = "site/table.html"
 OUTPUT_DETAIL = "site/actors"
 
+if not os.path.exists("templates/actors"):
+    # Create a new directory because it does not exist 
+    os.makedirs("templates/actors")
+if not os.path.exists(OUTPUT_DETAIL):
+    # Create a new directory because it does not exist 
+    os.makedirs(OUTPUT_DETAIL)
+
 
 def generate_actors(env: Environment, df_votes: pd.DataFrame, parpols: dict):
     logging.info("Parsing Actors")

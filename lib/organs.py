@@ -35,6 +35,15 @@ def generate_organs(env: Environment, organs: dict, type: str):
     OUTPUT_INDEX = f"site/{type.lower()}/index.html"
     OUTPUT_DETAIL = f"site/{type.lower()}"
 
+    
+    if not os.path.exists(f"templates/{type.lower()}"):
+        # Create a new directory because it does not exist 
+        os.makedirs(f"templates/{type.lower()}")
+    if not os.path.exists(f"site/{type.lower()}"):
+        # Create a new directory because it does not exist 
+        os.makedirs(f"site/{type.lower()}")
+
+
     template_organ = env.get_template(TEMPLATE_DETAIL)
     for organ in [
         organ
