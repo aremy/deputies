@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="row">
+
+        <div class="col">
+            <div class="card">
+
+                <div class="card-body">
+                    <img src="../static/images/avatars/{{actor.acteur.uid["#text"]}}.webp" alt="{{actor.acteur.uid["#text"]}}"/>
+                    {{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}
+                    <a href="{{actor.acteur.uri_hatvp}}">HATVP</a>
+                    <a href="/parpol/{{actor.parpol.organe.uid}}.html">{{actor.parpol.organe.libelle}}</a>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <canvas id="examChart"></canvas>
+</div>
+
+<script id="votes" type="application/json">{{ votes|tojson }}</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+
+<script type="text/javascript">
+    const votes = JSON.parse(document.getElementById('votes').textContent);
+
+    var ctx = document.getElementById("examChart").getContext("2d");
+
+    var myChart = new Chart(ctx, {
+        type: 'line',
+        options: {
+            elements: {
+                line: {
+                    tension: 0
+                }
+            },
+            responsive: true,
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    time: {
+                        unit: 'month'
+                    }
+                }]
+            }
+        },
+        data: {
+            datasets: votes
+        }
+    });
+</script>
+{% endblock %}

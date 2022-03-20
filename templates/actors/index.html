@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h1>Députés</h1>
+            </div>
+        </div>
+        <div class="row row-cols-3 row-cols-md-6 g-4">
+            {% for actor in actors %}
+            <div class="col">
+                <div class="card">
+                    <div class="card-body">
+                        <img src="./static/images/avatars/{{actor.acteur.uid["#text"]}}.webp" alt="{{actor.acteur.uid["#text"]}}" class="rounded-circle"  height="32px">
+                        <a href="./actors/{{actor.acteur.uid["#text"]}}.html">{{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

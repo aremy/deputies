@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.css">
+
+
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h1>Députés</h1>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <table id="table_id" class="table table-sm table-hover display">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Pours</th>
+                            <th>Contre</th>
+                            <th>Abstention</th>
+                            <th>Total Votes</th>
+                            <th>Non Votant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for actor in actors %}
+                        <tr onclick="document.location='./actors/{{actor.acteur.uid["#text"]}}.html'">
+                            <td>{{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}</td>
+                            <td>{{ actor.pours }}</td>
+                            <td>{{ actor.contres }}</td>
+                            <td>{{ actor.abstentions }}</td>
+                            
+                            <td class="fw-bold">{{ actor.pours + actor.contres + actor.abstentions }}</td>
+                            <td class="fst-italic">{{ actor.nonVotants }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+    <script
+            src="https://code.jquery.com/jquery-3.6.0.min.js"
+            integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
+            crossorigin="anonymous"></script>
+    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.js"></script>
+
+    <script type="text/javascript">
+        'use strict';
+
+        $(document).ready( function () {
+            $('#table_id').DataTable( {
+                "stripeClasses": [ ]
+              } );
+        } );
+    </script>
+
+{% endblock %}
