@@ -21,6 +21,8 @@
                             <th>Abstention</th>
                             <th>Total Votes</th>
                             <th>Non Votant</th>
+                            <th>Prise Fonctions</th>
+                            <th>Place Hemicycle</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -33,6 +35,14 @@
                             
                             <td class="fw-bold">{{ actor.pours + actor.contres + actor.abstentions }}</td>
                             <td class="fst-italic">{{ actor.nonVotants }}</td>
+                            
+                            {% for mandat in  actor.acteur.mandats.mandat %}
+                            {% if mandat.typeOrgane == "ASSEMBLEE" and mandat.mandature.placeHemicycle  %}
+                                <td>{{ mandat.mandature.datePriseFonction}}</td>
+                                <td>{{ mandat.mandature.placeHemicycle}}</td>
+                            {% endif %}
+                            {% endfor %}
+                        
                         </tr>
                         {% endfor %}
                     </tbody>

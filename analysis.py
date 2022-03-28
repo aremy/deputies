@@ -20,17 +20,16 @@ def main() -> int:
         loader=FileSystemLoader("templates"), autoescape=select_autoescape()
     )
     df_votes = scrutin.generate_scrutins(env)
-
     fetched_organs = organs.get_organs()
-    # Circonscriptions
-    organs.generate_organs(env, fetched_organs, "CIRCONSCRIPTION")
-    organs.generate_organs(env, fetched_organs, "PARPOL")
-
+    
     # Actors
-    actor.generate_actors(env, df_votes, [
-        organ
-        for organ in fetched_organs
-        if organ["organe"]["codeType"] == "PARPOL"])
+    actors = actor.generate_actors(env, df_votes, fetched_organs)
+
+    # Organes
+    organs.generate_organs(env, fetched_organs, "CIRCONSCRIPTION", actors)
+    organs.generate_organs(env, fetched_organs, "PARPOL", actors)
+    organs.generate_organs(env, fetched_organs, "GE", actors)
+    organs.generate_organs(env, fetched_organs, "GA", actors)
 
     return 0
 

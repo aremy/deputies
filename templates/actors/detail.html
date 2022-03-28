@@ -7,17 +7,29 @@
             <div class="card">
 
                 <div class="card-body">
-                    <img src="../static/images/avatars/{{actor.acteur.uid["#text"]}}.webp" alt="{{actor.acteur.uid["#text"]}}"/>
+                    <img src="/static/images/avatars/{{actor.acteur.uid["#text"]}}.webp" alt="{{actor.acteur.uid["#text"]}}"/>
                     {{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}
                     <a href="{{actor.acteur.uri_hatvp}}">HATVP</a>
                     <a href="/parpol/{{actor.parpol.organe.uid}}.html">{{actor.parpol.organe.libelle}}</a>
-                    Né(e) le {{actor.acteur.etatCivil.infoNaissance.dateNais}} à {{actor.acteur.etatCivil.infoNaissance.villeNais}}, {{actor.acteur.etatCivil.infoNaissance.depNais}} ({{ actor.acteur.etatCivil.infoNaissance.paysNais}})
-
+                    Né(e) le {{actor.acteur.etatCivil.infoNaissance.dateNais}} à {{actor.acteur.etatCivil.infoNaissance.villeNais}} 
+                    {% if actor.acteur.etatCivil.infoNaissance.depNais and not actor.acteur.etatCivil.infoNaissance.depNais["@xsi:nil"] %}
+                        , {{actor.acteur.etatCivil.infoNaissance.depNais}}
+                    {% endif %} ({{ actor.acteur.etatCivil.infoNaissance.paysNais}})
                     <br/>
                     {{ actor.acteur.profession.libelleCourant }}
 
-                    ({{ actor.acteur.profession.socProcINSEE.catSocPro }} / {{ actor.acteur.profession.socProcINSEE.famSocPro }})
 
+                    ({{ actor.acteur.profession.socProcINSEE.catSocPro }} / {{ actor.acteur.profession.socProcINSEE.famSocPro }})
+                    <div>
+                        <dl>                            
+                        {% for mandat in  actor.acteur.mandats.mandat %}
+                        {% if mandat.typeOrgane == "ASSEMBLEE" and mandat.mandature.placeHemicycle %}
+                        <dt>Prise Fonctions</dt><dd>{{ mandat.mandature.datePriseFonction}}</dd>
+                        <dt>Place Hemicycle</dt><dd>{{ mandat.mandature.placeHemicycle}}</dd>
+                        {% endif %}
+                        {% endfor %}
+                        </dl>
+                    </div>
                     <table>
                         <tbody>
                             {% for address in actor.acteur.adresses.adresse %}
@@ -29,36 +41,13 @@
                             {% endfor %}
                         </tbody>
                     </table>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Organe</th>
-                                <th>Qualité</th>
-                                <th>Legislature</th>
-                                <th>Type</th>
-                                <th>Début</th>
-                                <th>Publication</th>
-                                <th>Fin</th>
-                                <th>Preseance</th>
-                                <th>Nomin Principale</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for mandat in actor.acteur.mandats.mandat %}
-                            <tr>
-                                <th>{{mandat.organes.organeRef}}</th>
-                                <th>{{mandat.infosQualite.libQualite}}</th>
-                                <th>{{mandat.legislature}}</th>
-                                <td>{{mandat.typeOrgane}}</td>
-                                <td>{{mandat.dateDebut }}</td>
-                                <td>{{mandat.datePublication }}</td>
-                                <td>{{mandat.dateFin }}</td>
-                                <td>{{mandat.preseance }}</td>
-                                <td>{{mandat.nominPrincipale }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                    <h2>Groupes d'Etudes</h2>
+                    {% set organeType = "GE" %}
+                    {% include 'actors/organ_list.html' %}
+
+                    <h2>Groupes d'Amitiés</h2>
+                    {% set organeType = "GA" %}
+                    {% include 'actors/organ_list.html' %}
                 </div> 
             </div>
         </div>

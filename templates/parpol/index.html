@@ -1,22 +1,3 @@
-{% extends "base.html" %}
-{%block content %}
+{% extends "organs/base_index.html" %}
 
-    <div class="container">
-        <div class="row">
-            <div class="col-12">
-                <h1>Circonscriptions</h1>
-            </div>
-        </div>
-        <div class="row row-cols-3 row-cols-md-6 g-4">
-            {% for organe in organs %}
-            <div class="col">
-                <div class="card">
-                    <div class="card-body">                        
-                        <a href="./parpol/{{organe.organe.uid}}.html">{{organe.organe.libelle}}</a>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-{% endblock %}
+{% block organ_title %}Partis Politiques{%endblock%}

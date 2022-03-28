@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{%block content %}
+
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h1>{% block organ_title %}{%endblock%}</h1>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <table>
+                    <tbody>
+                        {% for organe in organs %}
+                            <tr>
+                                <td><a href="/{{ organ_type }}/{{organe.organe.uid}}.html">{{organe.organe.libelle}}</a></td>                                
+                            </tr>
+                        {% endfor %}            
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+    </div>
+{% endblock %}
