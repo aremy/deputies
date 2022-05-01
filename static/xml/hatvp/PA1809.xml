@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><declaration><dateDepot>09/02/2021 17:00:55</dateDepot><uuid>a16c76f7-79eb-46b8-9636-b51a1c265859</uuid><origine>ADEL</origine><complete>true</complete><attachedFiles><attachedFiles><fileName>VUE_PDF_DU_RECEPISSE_DU_DEPOT_XML</fileName><serverFileName/><base64EncodedContent/></attachedFiles></attachedFiles><declarationVersion>20171221</declarationVersion><activConsultantDto><items/><neant>true</neant></activConsultantDto><activProfCinqDerniereDto><items/><neant>true</neant></activProfCinqDerniereDto><activProfConjointDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><nomConjoint>
+            [Données non publiées]
+        </nomConjoint><employeurConjoint>jérômelambert</employeurConjoint><activiteProf>assistanteparlementaire</activiteProf></items></items><neant>false</neant></activProfConjointDto><fonctionBenevoleDto><items/><neant>true</neant></fonctionBenevoleDto><mandatElectifDto><items/><neant>true</neant></mandatElectifDto><participationDirigeantDto><items/><neant>true</neant></participationDirigeantDto><participationFinanciereDto><items/><neant>true</neant></participationFinanciereDto><activCollaborateursDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>BOURDIER Virginie</nom><employeur/><descriptionActivite/></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>JEROME Géraldine</nom><employeur/><descriptionActivite/></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>ROGER,Souad</nom><employeur/><descriptionActivite/></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>SCOLARO-Nesrine</nom><employeur/><descriptionActivite/></items></items><neant>false</neant></activCollaborateursDto><observationInteretDto><items/><neant>true</neant></observationInteretDto><general><typeDeclaration><id>DIA</id><label>Déclaration d'intérêts et d'activités</label></typeDeclaration><mandat><label>Député ou sénateur</label></mandat><qualiteMandat><typeMandat>Député</typeMandat><codCategorieMandat>PAR</codCategorieMandat><nomCategorieMandat>Député ou sénateur</nomCategorieMandat><codTypeMandatFichier>depute</codTypeMandatFichier><labelTypeMandat>Député</labelTypeMandat><labelOrgane>Département d'élection</labelOrgane><codeListeOrgane>ZEP</codeListeOrgane></qualiteMandat><organe><codeOrgane>16</codeOrgane><codeListeOrgane>ZEP</codeListeOrgane><nomListeOrgane>Zones d'élection des parlementaires</nomListeOrgane><labelOrgane>Charente(16)</labelOrgane><labelDeclaration/><organeParent/></organe><qualiteDeclarant/><qualiteDeclarantForPDF>Député/Charente(16)</qualiteDeclarantForPDF><dateDebutMandat>18/06/2017</dateDebutMandat><dateFinMandat/><dateDernDeclar/><regimeMatrimonial/><regimeMatrimonialComments/><nomSociete/><nomSocieteMere/><chiffreAffaire/><nbLogements/><declarationModificative>false</declarationModificative><declarant><civilite>M.</civilite><nom>LAMBERT</nom><prenom>Jérôme</prenom><email>
+            [Données non publiées]
+        </email><dateNaissance>07/06/1957</dateNaissance><pieceIdentite/><telephoneDec>
+            [Données non publiées]
+        </telephoneDec><adresseDec><voie>
+            [Données non publiées]
+        </voie><complement>
+            [Données non publiées]
+        </complement><codePostal>
+            [Données non publiées]
+        </codePostal><ville>
+            [Données non publiées]
+        </ville><pays>
+            [Données non publiées]
+        </pays></adresseDec></declarant></general></declaration>

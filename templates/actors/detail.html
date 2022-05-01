@@ -1,64 +1,215 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="container">
-    <div class="row">
+    <div class="row gy-2">
 
         <div class="col">
             <div class="card">
 
                 <div class="card-body">
-                    <img src="/static/images/avatars/{{actor.acteur.uid["#text"]}}.webp" alt="{{actor.acteur.uid["#text"]}}"/>
-                    {{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}
-                    <a href="{{actor.acteur.uri_hatvp}}">HATVP</a>
-                    <a href="/parpol/{{actor.parpol.organe.uid}}.html">{{actor.parpol.organe.libelle}}</a>
-                    Né(e) le {{actor.acteur.etatCivil.infoNaissance.dateNais}} à {{actor.acteur.etatCivil.infoNaissance.villeNais}} 
-                    {% if actor.acteur.etatCivil.infoNaissance.depNais and not actor.acteur.etatCivil.infoNaissance.depNais["@xsi:nil"] %}
-                        , {{actor.acteur.etatCivil.infoNaissance.depNais}}
-                    {% endif %} ({{ actor.acteur.etatCivil.infoNaissance.paysNais}})
-                    <br/>
-                    {{ actor.acteur.profession.libelleCourant }}
+                    <div class="row">
+                        <div class="col-auto d-none d-lg-block"><img src="/static/images/avatars/{{actor.acteur.uid["#text"]}}.webp" alt="{{actor.acteur.uid["#text"]}}"/></div>
+                        <div class="col d-flex flex-column">
+                            <h1 class="card-title">{{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}</h1>
+                            
+                            {% set gp = actor.acteur.mandats.mandat|selectattr("typeOrgane", "equalto", "GP")|list|first %}
+                            <h5 class="card-subtitle"><a href="/gp/{{gp.organ.organe.uid}}.html">{{ gp.organ.organe.libelle }}</a></h5>
 
-
-                    ({{ actor.acteur.profession.socProcINSEE.catSocPro }} / {{ actor.acteur.profession.socProcINSEE.famSocPro }})
-                    <div>
-                        <dl>                            
-                        {% for mandat in  actor.acteur.mandats.mandat %}
-                        {% if mandat.typeOrgane == "ASSEMBLEE" and mandat.mandature.placeHemicycle %}
-                        <dt>Prise Fonctions</dt><dd>{{ mandat.mandature.datePriseFonction}}</dd>
-                        <dt>Place Hemicycle</dt><dd>{{ mandat.mandature.placeHemicycle}}</dd>
-                        {% endif %}
-                        {% endfor %}
-                        </dl>
+                            {% set mandat_deputy = actor.acteur.mandats.mandat|selectattr("typeOrgane", "equalto", "ASSEMBLEE")|selectattr("mandature.placeHemicycle")|first %}
+                            <h5 class="card-subtitle"><a href="/parpol/{{actor.parpol.organe.uid}}.html">{{actor.parpol.organe.libelle}}</a></h5>
+                            <h5 class="card-subtitle"><a href="/circonscription/{{mandat_deputy.election.refCirconscription}}.html">{{mandat_deputy.election.circonscription.0.organe.libelle}}</a></h5>
+                            <dl>                            
+                                <dt>Prise Fonctions</dt><dd>{{ mandat_deputy.mandature.datePriseFonction|frenchdate}}</dd>
+                                <dt>Place Hemicycle</dt><dd>{{ mandat_deputy.mandature.placeHemicycle}}</dd>
+                            </dl>
+                        </div>
                     </div>
-                    <table>
-                        <tbody>
-                            {% for address in actor.acteur.adresses.adresse %}
-                            <tr>
-                                <th>{{address.typeLibelle}}</th>
-                                <td>{{address.intitule}}</td>
-                                <td>{{address.type }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                    <h2>Groupes d'Etudes</h2>
-                    {% set organeType = "GE" %}
-                    {% include 'actors/organ_list.html' %}
+                    <div class="row">
+                        <div class="col d-flex flex-row justify-content-center">
+                            <div>
+                                <button class="btn btn-link" id="btn-prev"><i class="bi bi-chevron-compact-left"></i></button>
+                                
+                            </div>
+                            <div id="cal-heatmap"></div>
+                            <div>
+                                <button class="btn btn-link" id="btn-next"><i class="bi bi-chevron-compact-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            
+                            <h2>Bio</h2>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr>
+                                        <th>Patrimoine, Intérêts, Activités</th>
+                                        <td><a href="{{actor.acteur.uri_hatvp}}">Haute Autorité pour la Transparence de la Vie Publique (HATVP)</a></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Né(e) le</th>
+                                        <td>{{actor.acteur.etatCivil.infoNaissance.dateNais|frenchdate}} à {{actor.acteur.etatCivil.infoNaissance.villeNais}}{% if actor.acteur.etatCivil.infoNaissance.depNais and not actor.acteur.etatCivil.infoNaissance.depNais["@xsi:nil"] %}, 
+                                        {{actor.acteur.etatCivil.infoNaissance.depNais}}
+                                        {% endif %} ({{ actor.acteur.etatCivil.infoNaissance.paysNais}})</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Profession</th>
+                                        <td>{{ actor.acteur.profession.libelleCourant }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Categorie Socio-professionnelle</th>
+                                        <td>({{ actor.acteur.profession.socProcINSEE.catSocPro }} / {{ actor.acteur.profession.socProcINSEE.famSocPro }})</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <h2>Contact</h2>
+                            {% set emails = actor.acteur.adresses.adresse|selectattr("type", "equalto", "15")|list %}
+                            {% if emails|length > 0 %}
+                                <h3>Emails</h3>
+                                <ul class="list-unstyled">
+                                    {% for email in emails|list %}
+                                    <li><a href="mailto:{{email.valElec}}">{{email.valElec}}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
 
-                    <h2>Groupes d'Amitiés</h2>
-                    {% set organeType = "GA" %}
-                    {% include 'actors/organ_list.html' %}
+                            {% set phones = actor.acteur.adresses.adresse|selectattr("type", "equalto", "11")|list %}
+                            {% if phones|length > 0 %}
+                                <h3>Téléphone</h3>
+                                <ul class="list-unstyled">
+                                    {% for phone in phones %}
+                                    <li><a href="tel:{{phone.valElec}}">{{phone.valElec}}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                            {% set websites = actor.acteur.adresses.adresse|selectattr("type", "equalto", "22")|list %}
+                            {% if websites|length > 0 %}
+                                <h3>Website</h3>
+                                <ul class="list-unstyled">
+                                    {% for website in websites %}
+                                    <li><a href="http://{{website.valElec}}">{{website.valElec}}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                            {% set twitter = actor.acteur.adresses.adresse|selectattr("type", "equalto", "24")|list|first %}
+                            {% if twitter %}
+                                <i class="bi bi-twitter"></i>&nbsp;<a href="https://twitter.com/{{twitter.valElec}}">{{twitter.valElec}}</a>
+                            {% endif %}
+                            {% set facebook = actor.acteur.adresses.adresse|selectattr("type", "equalto", "25")|list|first %}
+                            {% if facebook %}
+                                <i class="bi bi-facebook"></i>&nbsp;<a href="https://facebook.com/{{facebook.valElec}}">{{facebook.valElec}}</a>
+                            {% endif %}
+                            <h3>Misc</h3>
+                            <table class="table table-sm">
+                                <tbody>
+                                    {% for address in actor.acteur.adresses.adresse|rejectattr("type", "equalto", "15") %}
+                                    <tr>
+                                        <th>{{address.typeLibelle}}</th>
+                                        <td>{{address.intitule}}</td>
+                                        <td>{{address.type }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col">
+                            
+                            <h2>Groupes d'Etudes</h2>
+                            {% set organeType = "GE" %}
+                            {% include 'actors/organ_list.html' %}
+
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col">
+                            <h2>Groupes d'Amitiés</h2>
+                            {% set organeType = "GA" %}
+                            {% include 'actors/organ_list.html' %}
+                        </div>
+                    </div>
+                   
+                    <div class="row">
+                        <div class="col">
+                            <canvas id="examChart"></canvas>
+                        </div>
+                    </div>
                 </div> 
             </div>
         </div>
-    </div>
-</div>
-
-<div class="container">
-    <canvas id="examChart"></canvas>
+    </div>    
 </div>
 
 <script id="votes" type="application/json">{{ votes|tojson }}</script>
+
+<script id="allvotes" type="application/json">{{ allvotes|tojson }}</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.6/d3.min.js" charset="utf-8"></script>
+<link href="/static/cal-heatmap/cal-heatmap.css" rel="stylesheet"/>
+<script src="/static/cal-heatmap/cal-heatmap.js"></script>
+
+<script type="text/javascript">
+	var cal = new CalHeatMap();
+	cal.init({
+		data: JSON.parse(document.getElementById('allvotes').textContent),
+        dataType: "json",
+        domain: "month",
+        subdomain: "day",
+        start: new Date("{{ mandat_deputy.mandature.datePriseFonction}}"),
+        minDate: new Date("{{ mandat_deputy.mandature.datePriseFonction}}"),
+        maxDate: new Date(),
+        //scale: [40, 60, 80, 100],
+        range: 12,
+        itemName: ["vote", "votes"],
+        subDomainTitleFormat: {
+            empty: "{date}",
+            filled: "{count} {name} le {date}"           
+        },
+        subDomainDateFormat: function(date){
+            return new Date(date).toLocaleDateString(
+                'fr-fr',
+                {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }
+            );
+        },						// Custom date format, hover on a month to view
+        domainLabelFormat: function(date){
+            var result = new Date(date).toLocaleDateString(
+                'fr-fr',
+                {
+                    year: '2-digit',
+                    month: 'short'                        
+                }
+            ).toString()
+            result.charAt(0).toUpperCase();
+            return result;
+        
+        },
+        nextSelector: '#btn-next',
+        previousSelector: '#btn-prev',
+        legendTitleFormat: {
+			lower: "Moins de {min} {name}",
+			inner: "Entre {down} et {up} {name}",
+			upper: "Plus de {max} {name}"
+		},
+        tooltip: true,
+        displayScale: true,
+        onClick: function(date, count) {
+            console.log(count + " votes le " + date.toISOString());
+        }
+	});
+    cal.jumpTo(new Date());
+</script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
@@ -91,4 +242,5 @@
         }
     });
 </script>
+
 {% endblock %}

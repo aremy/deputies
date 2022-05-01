@@ -1,27 +1,26 @@
-<table>
+<table class="table table-sm">
     <thead>
         <tr>
             <th>Organe</th>
             <th>Qualité</th>
-            <th>Legislature</th>
-            <th>Type</th>
+            <!--<th>Type</th>-->
             <th>Début</th>
-            <th>Publication</th>
-            <th>Fin</th>
+            <!--<th>Publication</th>
+            <th>Fin</th>-->
             <th>Preseance</th>
             <th>Nomin Principale</th>
         </tr>
     </thead>
     <tbody>
-        {% for mandat in actor.acteur.mandats.mandat if mandat.typeOrgane == organeType %}
+        
+        {% for mandat in actor.acteur.mandats.mandat|selectattr("typeOrgane", "equalto", organeType)|sort(attribute="organ.organe.libelle") %}
         <tr>
             <th><a href="/{{organeType}}/{{mandat.organ.organe.uid}}.html">{{mandat.organ.organe.libelle}}</a></th>
             <th>{{mandat.infosQualite.libQualite}}</th>
-            <th>{{mandat.legislature}}</th>
-            <td>{{mandat.typeOrgane}}</td>
-            <td>{{mandat.dateDebut }}</td>
-            <td>{{mandat.datePublication }}</td>
-            <td>{{mandat.dateFin }}</td>
+            <!--<td>{{mandat.typeOrgane}}</td>-->
+            <td>{{mandat.dateDebut|frenchdate if mandat.dateDebut is not none }}</td>
+            <!--<td>{{mandat.datePublication }}</td>
+            <td>{{mandat.dateFin }}</td>-->
             <td>{{mandat.preseance }}</td>
             <td>{{mandat.nominPrincipale }}</td>
         </tr>

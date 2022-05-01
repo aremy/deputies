@@ -15,7 +15,7 @@
                     {% for actor in actors %}
                     <li>
                         <img src="/static/images/avatars/{{actor.acteur.uid["#text"]}}.webp" alt="{{actor.acteur.uid["#text"]}}" class="rounded-circle"  height="32px">
-                        <a href="/actors/{{actor.acteur.uid}}.html">{{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}</a></li>
+                        <a href="/actors/{{actor.acteur.uid["#text"]}}.html">{{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}</a></li>
                     {% endfor %}
                 </ul>
             </div>

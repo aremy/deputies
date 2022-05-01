@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><declaration><dateDepot>18/12/2019 12:03:47</dateDepot><uuid>b215f63e-35c3-41a2-8e10-276fb391bb83</uuid><origine>ADEL</origine><complete>true</complete><attachedFiles><attachedFiles><fileName>VUE_PDF_DU_RECEPISSE_DU_DEPOT_XML</fileName><serverFileName/><base64EncodedContent/></attachedFiles></attachedFiles><declarationVersion>20171221</declarationVersion><activConsultantDto><neant>true</neant></activConsultantDto><activProfCinqDerniereDto><neant>true</neant></activProfCinqDerniereDto><activProfConjointDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><nomConjoint>
+            [Données non publiées]
+        </nomConjoint><employeurConjoint>ADMR</employeurConjoint><activiteProf>Cadre animation territoriale des services d'aide à domicile</activiteProf></items><items><motif><id>CREATION</id><label/></motif><commentaire>Nouvelle activité professionnelle valable à compter du 1er janvier 2020
+        [Données non publiées]
+    </commentaire><nomConjoint>
+            [Données non publiées]
+        </nomConjoint><employeurConjoint>Panorama 88
+        [Données non publiées]
+    </employeurConjoint><activiteProf>conseillère de vente
+        [Données non publiées]
+    </activiteProf></items></items><neant>false</neant></activProfConjointDto><fonctionBenevoleDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><conservee>true</conservee><nomStructure>Association Pays Terres de Lorraine</nomStructure><descriptionActivite>Président</descriptionActivite></items><items><motif><id>CREATION</id><label/></motif><commentaire/><conservee>true</conservee><nomStructure>Fondation Jean Jaurès</nomStructure><descriptionActivite>Directeur de l'Observatoire Agriculture et ruralité</descriptionActivite></items><items><motif><id>CREATION</id><label/></motif><commentaire/><conservee>true</conservee><nomStructure>Association Esprit Civique</nomStructure><descriptionActivite>Président</descriptionActivite></items><items><motif><id>CREATION</id><label/></motif><commentaire>début de mandat le 23 novembre 2019</commentaire><conservee>true</conservee><nomStructure>Association Michel Dinet Objet : servir et faire vivre les valeurs, la pensée politique et les principes d'action de Michel Dinet</nomStructure><descriptionActivite>Président</descriptionActivite></items></items><neant>false</neant></fonctionBenevoleDto><mandatElectifDto><neant>true</neant></mandatElectifDto><participationDirigeantDto><neant>true</neant></participationDirigeantDto><participationFinanciereDto><items><items><motif><id>CREATION</id><label/></motif><commentaire>Correspond à la rémunération du capital social détenu au sein du GAEC après déduction des charges sociales</commentaire><nomSociete>GAEC
+        [Données non publiées]
+    </nomSociete><evaluation>118016</evaluation><remuneration>Revenu fiscal 2016 : 434 €</remuneration><capitalDetenu>25</capitalDetenu><nombreParts>461</nombreParts><actiConseil>Non</actiConseil></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nomSociete>GFA 
+        [Données non publiées]
+    </nomSociete><evaluation>4280</evaluation><remuneration>Revenu fiscal 2016 : 703 €</remuneration><capitalDetenu>25</capitalDetenu><nombreParts>25</nombreParts><actiConseil>Non</actiConseil></items></items><neant>false</neant></participationFinanciereDto><activCollaborateursDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>RIHM Jean-Jacques</nom><employeur/><descriptionActivite/></items><items><motif><id>CREATION</id><label>Nouveau collaborateur</label></motif><commentaire/><nom>MASSON Gaëlle</nom><employeur/><descriptionActivite/></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>Stéphanie DURAND-POWELL</nom><employeur/><descriptionActivite/></items></items><neant>false</neant></activCollaborateursDto><observationInteretDto><neant>true</neant></observationInteretDto><general><typeDeclaration><id>DIA</id><label>Déclaration d'intérêts et d'activités</label></typeDeclaration><mandat><label>Député ou sénateur</label></mandat><qualiteMandat><typeMandat>Député</typeMandat><codCategorieMandat>PAR</codCategorieMandat><nomCategorieMandat>Député ou sénateur</nomCategorieMandat><codTypeMandatFichier>depute</codTypeMandatFichier><labelTypeMandat>Député</labelTypeMandat><labelOrgane>Département d'élection</labelOrgane><codeListeOrgane>ZEP</codeListeOrgane></qualiteMandat><organe><codeOrgane/><codeListeOrgane/><nomListeOrgane/><labelOrgane/><labelDeclaration/></organe><qualiteDeclarant/><qualiteDeclarantForPDF>Député</qualiteDeclarantForPDF><dateDebutMandat>20/06/2017</dateDebutMandat><dateFinMandat/><dateDernDeclar/><regimeMatrimonial/><regimeMatrimonialComments/><nomSociete/><nomSocieteMere/><chiffreAffaire/><nbLogements/><declarant><civilite>M.</civilite><nom>potier</nom><prenom>dominique</prenom><email>
+            [Données non publiées]
+        </email><dateNaissance>17/03/1964</dateNaissance><pieceIdentite/><telephoneDec>
+            [Données non publiées]
+        </telephoneDec><adresseDec><voie>
+            [Données non publiées]
+        </voie><complement>
+            [Données non publiées]
+        </complement><codePostal>
+            [Données non publiées]
+        </codePostal><ville>
+            [Données non publiées]
+        </ville><pays>
+            [Données non publiées]
+        </pays></adresseDec></declarant></general></declaration>

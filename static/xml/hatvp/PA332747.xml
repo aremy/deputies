@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><declaration><dateDepot>09/10/2019 18:33:30</dateDepot><uuid>c6797609-58ce-49ad-be9a-593cd1ea8cee</uuid><origine>ADEL</origine><complete>true</complete><attachedFiles><attachedFiles><fileName>VUE_PDF_DU_RECEPISSE_DU_DEPOT_XML</fileName><serverFileName/><base64EncodedContent/></attachedFiles></attachedFiles><declarationVersion>20171221</declarationVersion><activConsultantDto><items/><neant>true</neant></activConsultantDto><activProfCinqDerniereDto><items><items><motif><id>CREATION</id><label/></motif><commentaire>
+        [Données non publiées]
+    </commentaire><description>Ministre</description><employeur>Etat</employeur><remuneration><brutNet>Net</brutNet><montant><montant><annee>2018</annee><montant>34000</montant></montant><montant><annee>2019</annee><montant>55250</montant></montant></montant></remuneration><dateDebut>09/2018</dateDebut><dateFin>07/2019</dateFin></items></items><neant>false</neant></activProfCinqDerniereDto><activProfConjointDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><nomConjoint>
+            [Données non publiées]
+        </nomConjoint><employeurConjoint>Prisma médias</employeurConjoint><activiteProf>Journaliste</activiteProf></items></items><neant>false</neant></activProfConjointDto><fonctionBenevoleDto><items/><neant>true</neant></fonctionBenevoleDto><mandatElectifDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><descriptionMandat>Député</descriptionMandat><remuneration><brutNet>Brut</brutNet><montant><montant><annee>2012</annee><montant>63915</montant></montant><montant><annee>2013</annee><montant>69629</montant></montant><montant><annee>2014</annee><montant>66071</montant></montant><montant><annee>2015</annee><montant>62984</montant></montant><montant><annee>2016</annee><montant>68357</montant></montant><montant><annee>2017</annee><montant>60900</montant></montant></montant></remuneration><dateDebut>06/2012</dateDebut><dateFin>06/2017</dateFin></items><items><motif><id>CREATION</id><label/></motif><commentaire>Indemnités en tant que président de l'Assemblée nationale</commentaire><descriptionMandat>député</descriptionMandat><remuneration><brutNet>Brut</brutNet><montant><montant><annee>2017</annee><montant>90941</montant></montant><montant><annee>2018</annee><montant>118167</montant></montant></montant></remuneration><dateDebut>06/2017</dateDebut><dateFin>09/2018</dateFin></items></items><neant>false</neant></mandatElectifDto><participationDirigeantDto><items/><neant>true</neant></participationDirigeantDto><participationFinanciereDto><items><items><motif><id>CREATION</id><label/></motif><commentaire>SCI Immobilière</commentaire><nomSociete>SCI 
+        [Données non publiées]
+    </nomSociete><evaluation>210000</evaluation><remuneration>0</remuneration><capitalDetenu>100</capitalDetenu><nombreParts>50</nombreParts></items></items><neant>false</neant></participationFinanciereDto><activCollaborateursDto><items><items><motif><id>CREATION</id><label/></motif><commentaire>Eric Fallourd est employé par moi à temps partiel (80%)</commentaire><nom>Fallourd Eric</nom><employeur>Néant</employeur><descriptionActivite>Néant</descriptionActivite></items></items><neant>false</neant></activCollaborateursDto><observationInteretDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><contenu>
+        [Données non publiées]
+    </contenu></items></items><neant>false</neant></observationInteretDto><general><typeDeclaration><id>DIA</id><label>Déclaration d'intérêts et d'activités</label></typeDeclaration><mandat><label>Député ou sénateur</label></mandat><qualiteMandat><typeMandat/><codCategorieMandat/><nomCategorieMandat/><codTypeMandatFichier/><labelTypeMandat/><labelOrgane/><codeListeOrgane/></qualiteMandat><organe><codeOrgane/><codeListeOrgane/><nomListeOrgane/><labelOrgane/><labelDeclaration/></organe><qualiteDeclarant/><qualiteDeclarantForPDF/><dateDebutMandat>17/08/2019</dateDebutMandat><dateFinMandat/><dateDernDeclar/><regimeMatrimonial/><regimeMatrimonialComments/><nomSociete/><nomSocieteMere/><chiffreAffaire/><nbLogements/><declarant><civilite>M.</civilite><nom>DE RUGY</nom><prenom>François</prenom><email>
+            [Données non publiées]
+        </email><dateNaissance>06/12/1973</dateNaissance><pieceIdentite/><telephoneDec>
+            [Données non publiées]
+        </telephoneDec><adresseDec><voie>
+            [Données non publiées]
+        </voie><complement>
+            [Données non publiées]
+        </complement><codePostal>
+            [Données non publiées]
+        </codePostal><ville>
+            [Données non publiées]
+        </ville><pays>
+            [Données non publiées]
+        </pays></adresseDec></declarant></general></declaration>

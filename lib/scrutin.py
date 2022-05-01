@@ -58,7 +58,7 @@ def generate_scrutins(env: Environment):
                     if not isinstance(voters, list):
                         voters = [voters]
                     enrich_votes(votes, voters, "NON_VOTANT", json_content)
-                
+
                 """if group["vote"]["decompteNominatif"]["nonVotantsVolontaires"]:
                     voters = group["vote"]["decompteNominatif"]["nonVotantsVolontaires"]["votant"]
                     if not isinstance(voters, list):
@@ -71,7 +71,7 @@ def generate_scrutins(env: Environment):
                         voters = [voters]
                     enrich_votes(votes, voters, "ABSTENTION", json_content)
 
-    #print(votes) # Load me in Pandas
+    # print(votes) # Load me in Pandas
     df_votes = pd.DataFrame.from_dict(votes)
     pd.to_datetime(df_votes["date"])
     return df_votes

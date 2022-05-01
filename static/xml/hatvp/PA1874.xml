@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><declaration><dateDepot>20/12/2021 15:02:58</dateDepot><uuid>b3af391d-3ee4-4c79-a776-d3dac54bff60</uuid><origine>ADEL</origine><complete>true</complete><attachedFiles><attachedFiles><fileName>VUE_PDF_DU_RECEPISSE_DU_DEPOT_XML</fileName><serverFileName/><base64EncodedContent/></attachedFiles></attachedFiles><declarationVersion>20171221</declarationVersion><activConsultantDto><items/><neant>true</neant></activConsultantDto><activProfCinqDerniereDto><items/><neant>true</neant></activProfCinqDerniereDto><activProfConjointDto><items><items><motif><id>CREATION</id><label/></motif><commentaire>
+        [Données non publiées]
+    </commentaire><nomConjoint>
+            [Données non publiées]
+        </nomConjoint><employeurConjoint>Etat - Ministère des Affaires étrangères</employeurConjoint><activiteProf>
+        [Données non publiées]
+     Représentante permanente de la France 
+        [Données non publiées]
+    </activiteProf></items></items><neant>false</neant></activProfConjointDto><fonctionBenevoleDto><neant>true</neant></fonctionBenevoleDto><mandatElectifDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><conservee>true</conservee><descriptionMandat>Conseiller régional de Bretagne</descriptionMandat><remuneration><brutNet>Net</brutNet><montant><montant><annee>2015</annee><montant>1064</montant></montant><montant><annee>2016</annee><montant>21648</montant></montant><montant><annee>2017</annee><montant>19375</montant></montant><montant><annee>2018</annee><montant>21509</montant></montant><montant><annee>2019</annee><montant>22 996</montant></montant><montant><annee>2020</annee><montant>22 967</montant></montant><montant><annee>2021</annee><montant>22 967</montant></montant></montant></remuneration><dateDebut>12/2015</dateDebut><dateFin>12/2021</dateFin></items></items><neant>false</neant></mandatElectifDto><participationDirigeantDto><items/><neant>true</neant></participationDirigeantDto><participationFinanciereDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><nomSociete>Crédit agricole 
+        [Données non publiées]
+    </nomSociete><evaluation>93</evaluation><remuneration>rien</remuneration><capitalDetenu>0</capitalDetenu><nombreParts>61</nombreParts><actiConseil>Non</actiConseil></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nomSociete>Crédit agricole 
+        [Données non publiées]
+    </nomSociete><evaluation>15</evaluation><remuneration>Rien</remuneration><capitalDetenu>0</capitalDetenu><nombreParts>1</nombreParts><actiConseil>Non</actiConseil></items></items><neant>false</neant></participationFinanciereDto><activCollaborateursDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>DE SALLIER DUPIN Stéphane</nom><employeur/><descriptionActivite>Attaché parlementaire à temps plein en circonscription</descriptionActivite></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>BOULANGER Béatrice</nom><employeur/><descriptionActivite>Collaboratrice à temps plein en circonscription.</descriptionActivite></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>LE CAROFF Nicolas</nom><employeur/><descriptionActivite>Collaborateur à temps plein en circonscription</descriptionActivite></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>BESNARD Hugo</nom><employeur/><descriptionActivite>Collaborateur à la permanence</descriptionActivite></items></items><neant>false</neant></activCollaborateursDto><observationInteretDto><items/><neant>true</neant></observationInteretDto><general><typeDeclaration><id>DIA</id><label>Déclaration d'intérêts et d'activités modificative</label></typeDeclaration><mandat><label>Député ou sénateur</label></mandat><qualiteMandat><typeMandat>Député</typeMandat><codCategorieMandat>PAR</codCategorieMandat><nomCategorieMandat>Député ou sénateur</nomCategorieMandat><codTypeMandatFichier>depute</codTypeMandatFichier><labelTypeMandat>Député</labelTypeMandat><labelOrgane>Département d'élection</labelOrgane><codeListeOrgane>ZEP</codeListeOrgane></qualiteMandat><organe><codeOrgane>22</codeOrgane><codeListeOrgane>ZEP</codeListeOrgane><nomListeOrgane>Zones d'élection des parlementaires</nomListeOrgane><labelOrgane>Côtes-d'Armor(22)</labelOrgane><labelDeclaration/><organeParent/></organe><qualiteDeclarant/><qualiteDeclarantForPDF>Député/Côtes-d'Armor(22)</qualiteDeclarantForPDF><dateDebutMandat>18/06/2017</dateDebutMandat><dateFinMandat/><dateDernDeclar/><regimeMatrimonial/><regimeMatrimonialComments/><nomSociete/><nomSocieteMere/><chiffreAffaire/><nbLogements/><declarationModificative>true</declarationModificative><declarant><civilite>M.</civilite><nom>Le Fur</nom><prenom>Marc</prenom><email>
+            [Données non publiées]
+        </email><dateNaissance>28/11/1956</dateNaissance><pieceIdentite/><telephoneDec>
+            [Données non publiées]
+        </telephoneDec><adresseDec><voie>
+            [Données non publiées]
+        </voie><complement>
+            [Données non publiées]
+        </complement><codePostal>
+            [Données non publiées]
+        </codePostal><ville>
+            [Données non publiées]
+        </ville><pays>
+            [Données non publiées]
+        </pays></adresseDec></declarant></general></declaration>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><declaration><dateDepot>18/02/2021 11:27:23</dateDepot><uuid>caec6080-8b42-42ca-9658-79308e752604</uuid><origine>ADEL</origine><complete>true</complete><attachedFiles><attachedFiles><fileName>VUE_PDF_DU_RECEPISSE_DU_DEPOT_XML</fileName><serverFileName/><base64EncodedContent/></attachedFiles></attachedFiles><declarationVersion>20171221</declarationVersion><activConsultantDto><items/><neant>true</neant></activConsultantDto><activProfCinqDerniereDto><items><items><motif><id>CREATION</id><label/></motif><commentaire>création d'un cabinet d'ostéopathie 
+        [Données non publiées]
+    en septembre 2019, je n'ai pas encore les éléments pour déclarer mes revenus de 01/2020 à 07/2020 date de fin de l'activité.</commentaire><description>ostéopathe</description><employeur>profession libérale</employeur><remuneration><brutNet>Net</brutNet><montant><montant><annee>2019</annee><montant>11 325</montant></montant><montant><annee>2020</annee><montant>0</montant></montant></montant></remuneration><dateDebut>01/2019</dateDebut><dateFin>07/2020</dateFin></items></items><neant>false</neant></activProfCinqDerniereDto><activProfConjointDto><items><items><motif><id>CREATION</id><label/></motif><commentaire>
+        [Données non publiées]
+    </commentaire><nomConjoint>
+            [Données non publiées]
+        </nomConjoint><employeurConjoint>éducation nationale</employeurConjoint><activiteProf>professeur des écoles</activiteProf></items></items><neant>false</neant></activProfConjointDto><fonctionBenevoleDto><items/><neant>true</neant></fonctionBenevoleDto><mandatElectifDto><items/><neant>true</neant></mandatElectifDto><participationDirigeantDto><items/><neant>true</neant></participationDirigeantDto><participationFinanciereDto><items/><neant>true</neant></participationFinanciereDto><activCollaborateursDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>COLLIAT Claire</nom><employeur/><descriptionActivite/></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>FROMHOLTZ Barbara</nom><employeur/><descriptionActivite/></items><items><motif><id>CREATION</id><label/></motif><commentaire/><nom>KOLLAR Esteban</nom><employeur/><descriptionActivite/></items></items><neant>false</neant></activCollaborateursDto><observationInteretDto><items><items><motif><id>CREATION</id><label/></motif><commentaire/><contenu>
+        [Données non publiées]
+    </contenu></items></items><neant>false</neant></observationInteretDto><general><typeDeclaration><id>DIA</id><label>Déclaration d'intérêts et d'activités</label></typeDeclaration><mandat><label>Député ou sénateur</label></mandat><qualiteMandat><typeMandat>Député</typeMandat><codCategorieMandat>PAR</codCategorieMandat><nomCategorieMandat>Député ou sénateur</nomCategorieMandat><codTypeMandatFichier>depute</codTypeMandatFichier><labelTypeMandat>Député</labelTypeMandat><labelOrgane>Département d'élection</labelOrgane><codeListeOrgane>ZEP</codeListeOrgane></qualiteMandat><organe><codeOrgane>52</codeOrgane><codeListeOrgane>ZEP</codeListeOrgane><nomListeOrgane>Zones d'élection des parlementaires</nomListeOrgane><labelOrgane>Haute-Marne(52)</labelOrgane><labelDeclaration/><organeParent/></organe><qualiteDeclarant/><qualiteDeclarantForPDF>Député/Haute-Marne(52)</qualiteDeclarantForPDF><dateDebutMandat>27/08/2020</dateDebutMandat><dateFinMandat/><dateDernDeclar/><regimeMatrimonial/><regimeMatrimonialComments/><nomSociete/><nomSocieteMere/><chiffreAffaire/><nbLogements/><declarationModificative>false</declarationModificative><declarant><civilite>M.</civilite><nom>TEMPLIER</nom><prenom>Sylvain</prenom><email>
+            [Données non publiées]
+        </email><dateNaissance>27/12/1971</dateNaissance><pieceIdentite/><telephoneDec>
+            [Données non publiées]
+        </telephoneDec><adresseDec><voie>
+            [Données non publiées]
+        </voie><complement>
+            [Données non publiées]
+        </complement><codePostal>
+            [Données non publiées]
+        </codePostal><ville>
+            [Données non publiées]
+        </ville><pays>
+            [Données non publiées]
+        </pays></adresseDec></declarant></general></declaration>

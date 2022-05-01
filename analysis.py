@@ -1,7 +1,7 @@
 import sys
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-
+from datetime import datetime
 from lib import actor, organs, scrutin
 
 """
@@ -14,11 +14,17 @@ for filename in os.listdir(scrutins_folder):
         print(json_content["scrutins"]["uid"])
 """
 
+def frenchdate(input):
+    return datetime.strptime(input, "%Y-%m-%d").strftime("%d/%m/%Y")
+
 def main() -> int:
     # Scrutins
     env = Environment(
         loader=FileSystemLoader("templates"), autoescape=select_autoescape()
     )
+
+    env.filters['frenchdate'] = frenchdate
+
     df_votes = scrutin.generate_scrutins(env)
     fetched_organs = organs.get_organs()
     
@@ -30,6 +36,11 @@ def main() -> int:
     organs.generate_organs(env, fetched_organs, "PARPOL", actors)
     organs.generate_organs(env, fetched_organs, "GE", actors)
     organs.generate_organs(env, fetched_organs, "GA", actors)
+    organs.generate_organs(env, fetched_organs, "GP", actors)
+    organs.generate_organs(env, fetched_organs, "MISINFO", actors)
+    organs.generate_organs(env, fetched_organs, "ORGEXTPARL", actors)
+    organs.generate_organs(env, fetched_organs, "MISINFOPRE", actors)
+    organs.generate_organs(env, fetched_organs, "COMPER", actors)
 
     return 0
 
