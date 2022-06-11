@@ -1,7 +1,10 @@
 import sys
-
-from jinja2 import Environment, FileSystemLoader, select_autoescape
 from datetime import datetime
+from itertools import groupby
+
+from jinja2 import Environment, FileSystemLoader, pass_environment, select_autoescape
+from jinja2.filters import _GroupTuple, make_attrgetter
+
 from lib import actor, organs, scrutin
 
 """
@@ -14,33 +17,58 @@ for filename in os.listdir(scrutins_folder):
         print(json_content["scrutins"]["uid"])
 """
 
+
 def frenchdate(input):
     return datetime.strptime(input, "%Y-%m-%d").strftime("%d/%m/%Y")
+
+
+@pass_environment
+def do_sorted_groupby(environment, value, attribute):
+    """ So that sort order is kept when using group by"""
+    expr = make_attrgetter(environment, attribute)
+    return [_GroupTuple(key, list(values)) for key, values in groupby(value, expr)]
+
 
 def main() -> int:
     # Scrutins
     env = Environment(
         loader=FileSystemLoader("templates"), autoescape=select_autoescape()
     )
+    env.filters["frenchdate"] = frenchdate
+    env.filters["sorted_groupby"] = do_sorted_groupby
 
-    env.filters['frenchdate'] = frenchdate
+    import db
 
-    df_votes = scrutin.generate_scrutins(env)
-    fetched_organs = organs.get_organs()
+    reset = True
+    con = db.init_db(reset)
+
+    # TODO: separate the data frame/SQL builder from the generators
+    # Uncomment to regenerate
+    if reset:
+        df_votes = scrutin.generate_scrutins(env)
+        df_votes.to_sql("SCRUTINS", con, if_exists="append", index=False)
+
+        fetched_organs = organs.get_organs()
+        fetched_organs.to_sql("ORGANS", con, if_exists="append", index=False)
     
     # Actors
-    actors = actor.generate_actors(env, df_votes, fetched_organs)
+    actor.generate_actors(env, con, reset)
+    actor.generate_actors_index(env, con)
+    #actor.generate_actors_pages(env, con)
+    exit()
+    # df_actors = pd.DataFrame.from_dict(actors)
+    # df_actors.to_sql("ACTORS", con, if_exists="replace")
 
     # Organes
-    organs.generate_organs(env, fetched_organs, "CIRCONSCRIPTION", actors)
-    organs.generate_organs(env, fetched_organs, "PARPOL", actors)
-    organs.generate_organs(env, fetched_organs, "GE", actors)
-    organs.generate_organs(env, fetched_organs, "GA", actors)
-    organs.generate_organs(env, fetched_organs, "GP", actors)
-    organs.generate_organs(env, fetched_organs, "MISINFO", actors)
-    organs.generate_organs(env, fetched_organs, "ORGEXTPARL", actors)
-    organs.generate_organs(env, fetched_organs, "MISINFOPRE", actors)
-    organs.generate_organs(env, fetched_organs, "COMPER", actors)
+    organs.generate_organs(env, fetched_organs, "CIRCONSCRIPTION", actor)
+    organs.generate_organs(env, fetched_organs, "PARPOL", actor)
+    organs.generate_organs(env, fetched_organs, "GE", actor)
+    organs.generate_organs(env, fetched_organs, "GA", actor)
+    organs.generate_organs(env, fetched_organs, "GP", actor)
+    organs.generate_organs(env, fetched_organs, "MISINFO", actor)
+    organs.generate_organs(env, fetched_organs, "ORGEXTPARL", actor)
+    organs.generate_organs(env, fetched_organs, "MISINFOPRE", actor)
+    organs.generate_organs(env, fetched_organs, "COMPER", actor)
 
     return 0
 

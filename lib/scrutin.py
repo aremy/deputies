@@ -6,6 +6,10 @@ from typing import List
 import pandas as pd
 from jinja2 import Environment
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+
 SCRUTINS_FOLDER = os.path.join("_opendata", "scrutins")
 
 
@@ -13,7 +17,7 @@ def enrich_votes(votes: List[str], voters: list, type: str, original_object):
     for voter in voters:
         votes.append(
             {
-                "scrutin": original_object["scrutin"]["uid"],
+                "uid": original_object["scrutin"]["uid"],
                 "date": original_object["scrutin"]["dateScrutin"],
                 "type": type,
                 "acteurRef": voter["acteurRef"],
@@ -26,7 +30,7 @@ def enrich_votes(votes: List[str], voters: list, type: str, original_object):
 def generate_scrutins(env: Environment):
     scrutins = []
     # ============== Scrutins
-    logging.info("Parsing Votes")
+    logger.info("Parsing Votes")
     votes = []
     for filename in os.listdir(SCRUTINS_FOLDER):
         f = os.path.join(SCRUTINS_FOLDER, filename)
@@ -74,4 +78,5 @@ def generate_scrutins(env: Environment):
     # print(votes) # Load me in Pandas
     df_votes = pd.DataFrame.from_dict(votes)
     pd.to_datetime(df_votes["date"])
+
     return df_votes

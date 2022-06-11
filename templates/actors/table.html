@@ -27,27 +27,23 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for actor in actors|sort(attribute="acteur.etatCivil.ident.nom") %}
-                        <tr onclick="document.location='./actors/{{actor.acteur.uid["#text"]}}.html'">
-                            <td>{{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}</td>
+                        {% for actor in actors if actor.typeOrgane=="ASSEMBLEE" and actor.mandature_placeHemicycle != ""|sort(attribute="etatCivil_ident_nom") %}
+                        <tr onclick="document.location='./actors/{{actor.uid}}.html'">
+                            <td>{{actor.etatCivil_ident_nom}} {{actor.etatCivil_ident_prenom}}</td>
                             <td>{{ actor.pours }}</td>
                             <td>{{ actor.contres }}</td>
                             <td>{{ actor.abstentions }}</td>
                             
                             <td class="fw-bold">{{ actor.pours + actor.contres + actor.abstentions }}</td>
                             <td class="fst-italic">{{ actor.nonVotants }}</td>
-                            
-                            {% for mandat in  actor.acteur.mandats.mandat %}
-                            {% if mandat.typeOrgane == "ASSEMBLEE" and mandat.mandature.placeHemicycle  %}
-                                <td>{{ mandat.mandature.datePriseFonction}}</td>
-                                <td>{{ mandat.mandature.placeHemicycle}}</td>
-                                <td>{% if mandat.election.causeMandat and mandat.election.causeMandat != "\u00e9lections g\u00e9n\u00e9rales" %}
-                                    {{mandat.election.causeMandat}}
-                                    {% endif %}
-                                </td>
-                            {% endif %}
-                            {% endfor %}
-                            
+                        
+                            <td>{{ actor.mandature_datePriseFonction}}</td>
+                            <td>{{ actor.mandature_placeHemicycle}}</td>
+                            <td>{% if actor.election_causeMandat and actor.election_causeMandat != "\u00e9lections g\u00e9n\u00e9rales" %}
+                                {{actor.election_causeMandat}}
+                                {% endif %}
+                            </td>
+                                                   
                         </tr>
                         {% endfor %}
                     </tbody>

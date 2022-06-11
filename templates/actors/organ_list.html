@@ -13,9 +13,9 @@
     </thead>
     <tbody>
         
-        {% for mandat in actor.acteur.mandats.mandat|selectattr("typeOrgane", "equalto", organeType)|sort(attribute="organ.organe.libelle") %}
+        {% for mandat in actor.acteur.mandats.mandat|selectattr("typeOrgane", "equalto", organeType)|sort(attribute="organ_libelle") %}
         <tr>
-            <th><a href="/{{organeType}}/{{mandat.organ.organe.uid}}.html">{{mandat.organ.organe.libelle}}</a></th>
+            <th><a href="/{{organeType}}/{{mandat.organes.organeRef}}.html">{{mandat.organ_libelle}}</a></th>
             <th>{{mandat.infosQualite.libQualite}}</th>
             <!--<td>{{mandat.typeOrgane}}</td>-->
             <td>{{mandat.dateDebut|frenchdate if mandat.dateDebut is not none }}</td>

@@ -4,3 +4,5 @@ Jinja2==3.0.3
 pillow==9.0.1
 # Dev dependencies
 black==22.1.0
+
+SQLAlchemy==1.4.36

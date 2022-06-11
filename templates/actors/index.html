@@ -8,15 +8,18 @@
             </div>
         </div>
         <div class="row row-cols-3 row-cols-md-6 g-4">
-            {% for actor in actors %}
+            {% set sorted_actors = actors|sort(attribute="etatCivil_ident_nom") %}
+            {% for uid, actors in sorted_actors|sorted_groupby("uid") %}
+            
             <div class="col">
                 <div class="card">
                     <div class="card-body">
-                        <img src="./static/images/avatars/{{actor.acteur.uid["#text"]}}.webp" alt="{{actor.acteur.uid["#text"]}}" class="rounded-circle"  height="32px">
-                        <a href="./actors/{{actor.acteur.uid["#text"]}}.html">{{actor.acteur.etatCivil.ident.prenom}} {{actor.acteur.etatCivil.ident.nom}}</a>
+                        <img src="./static/images/avatars/{{actors[0].uid}}.webp" alt="{{actors[0].uid}}" class="rounded-circle"  height="32px">
+                        <a href="./actors/{{actors[0].uid}}.html">{{actors[0].etatCivil_ident_prenom}} {{actors[0].etatCivil_ident_nom}}</a>
                     </div>
                 </div>
             </div>
+            
             {% endfor %}
         </div>
     </div>
