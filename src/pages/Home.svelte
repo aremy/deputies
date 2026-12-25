@@ -1,7 +1,9 @@
 <script>
   import { app, G, scrutins, votesOf, load, byId } from '../lib/store.svelte.js'
   import { int, pc, day, month, big, POS } from '../lib/fmt.js'
-  import { label, M } from '../lib/metrics.js'
+  import { aide, label, M } from '../lib/metrics.js'
+  import { tip } from '../ui/tip.svelte.js'
+  import Info from '../ui/Info.svelte'
   import Hemi from '../ui/Hemi.svelte'
   import Gr from '../ui/Gr.svelte'
   import Dep from '../ui/Dep.svelte'
@@ -75,7 +77,7 @@
   <div class="boards">
     {#each boards as [k, dir, ok]}
       <article class="panel">
-        <h3><a href="#/palmares/{k}">{label(k, app.roast)}</a></h3>
+        <h3><a href="#/palmares/{k}" {@attach tip(aide(k))}>{label(k, app.roast)}</a> <Info {k} /></h3>
         <ol>{#each top(k, dir, 4, ok) as x}<li><Dep id={x.id} photo /><span class="num">{M[k].f(x[k])}</span></li>{/each}</ol>
         <p class="note">{M[k].d}{k === 'part' ? ' Hors présidences et passages au Gouvernement.' : ''}</p>
       </article>
@@ -85,12 +87,12 @@
 
 <section class="sect grid side">
   <div class="panel">
-    <header><h2>{app.roast ? 'Le remplissage, mois par mois' : 'Participation aux scrutins'}</h2><p>Part des députés ayant pris part au vote, moyenne mensuelle.</p></header>
+    <header><h2>{app.roast ? 'Le remplissage, mois par mois' : 'Participation aux scrutins'} <Info k="part" /></h2><p>Part des députés ayant pris part au vote, moyenne mensuelle.</p></header>
     <Line x={m.mois} fx={month} f={(v) => Math.round(v) + ' %'} series={[{ n: 'Participation', c: 'var(--bar)', v: m.partMois }]} h={210} />
     <p class="note">Une participation basse n'est pas forcément de la paresse : les groupes organisent des permanences et beaucoup de travail se fait hors de l'hémicycle. <a href="#/methode">Comment lire ces chiffres</a></p>
   </div>
   <div class="panel">
-    <header><h2>{app.roast ? 'Duos inattendus' : 'Proximités entre groupes différents'}</h2><p>Paires qui votent ensemble bien plus que leurs groupes respectifs.</p></header>
+    <header><h2>{app.roast ? 'Duos inattendus' : 'Proximités entre groupes différents'} <Info a="surprise" /></h2><p>Paires qui votent ensemble bien plus que leurs groupes respectifs.</p></header>
     {#if res}<ul class="list">{#each res.surprise.slice(0, 5) as p}<li><div class="row"><div><Dep id={p.a} /><br /><Dep id={p.b} /></div><a class="num" href="#/duel/{p.a}/{p.b}">{pc(p.sim)}</a></div></li>{/each}</ul>{/if}
     <p class="note"><a href="#/liens">Tous les liens</a></p>
   </div>

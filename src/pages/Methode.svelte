@@ -24,6 +24,6 @@
   <h2>Thèmes</h2>
   <p>Attribués automatiquement d'après les mots du titre. Un texte n'a qu'un thème, et il arrive que ce ne soit pas le meilleur.</p>
   <h2>Toutes les définitions</h2>
-  <table><tbody>{#each Object.values(M) as m}<tr><td><b>{m.s}</b><br /><span class="mut">En roast : {m.r}</span></td><td>{m.d}</td></tr>{/each}</tbody></table>
+  <table><tbody>{#each Object.values(M) as m}<tr><td><b>{m.s}</b><br /><span class="mut">En roast : {m.r}</span></td><td>{m.d}<br /><span class="mut">{m.w}</span></td></tr>{/each}</tbody></table>
 </div>
 <style>.art { display: grid; gap: 12px; padding: 30px; } .art h2 { margin-top: 16px; } .art h2:first-child { margin: 0; } ul { margin: 0; padding-left: 20px; max-width: 74ch; display: grid; gap: 5px; } .lex { font-size: .85rem; color: var(--ink2); max-width: 90ch; } td { vertical-align: top; }</style>

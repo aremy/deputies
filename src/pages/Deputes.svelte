@@ -1,9 +1,11 @@
 <script>
+  import { A } from '../lib/aide.js'
   import { app, G, ORDER, setQuery } from '../lib/store.svelte.js'
   import { plain, pc } from '../lib/fmt.js'
-  import { M, label } from '../lib/metrics.js'
+  import { M, aide, label } from '../lib/metrics.js'
   import Gr from '../ui/Gr.svelte'
   import { tip } from '../ui/tip.svelte.js'
+  import Info from '../ui/Info.svelte'
   const sets = { Présence: ['part', 'sol', 'jours', 'com', 'deleg', 'absown', 'nonsout'], Votes: ['part', 'loy', 'ndiss', 'abst', 'gagne', 'fix', 'contra'], Parole: ['mots', 'min', 'inter', 'subies', 'appl', 'rires', 'host', 'court', 'alarm'], Production: ['amd', 'amdok', 'amdtx', 'cosign', 'qe', 'qag', 'ppl'], Profil: ['age', 'anc', 'legs', 'parts', 'rev'] }
   let q = $derived(app.route.q), set = $derived(sets[q.vue] ? q.vue : 'Présence'), cols = $derived(sets[set])
   let sort = $derived(q.tri ?? 'nom'), dir = $derived(q.sens === 'asc' ? 1 : -1), limit = $state(80), graph = $derived(q.graphe === '1')
@@ -38,8 +40,8 @@
 </div>
 {#if graph}
   <div class="controls">
-    <label>Horizontal <select value={gx} onchange={(e) => setQuery({ x: e.target.value })}>{#each Object.keys(M) as k}<option value={k}>{label(k, app.roast)}</option>{/each}</select></label>
-    <label>Vertical <select value={gy} onchange={(e) => setQuery({ y: e.target.value })}>{#each Object.keys(M) as k}<option value={k}>{label(k, app.roast)}</option>{/each}</select></label>
+    <label>Horizontal <select value={gx} onchange={(e) => setQuery({ x: e.target.value })}>{#each Object.keys(M) as k}<option value={k}>{label(k, app.roast)}</option>{/each}</select></label><Info k={gx} />
+    <label>Vertical <select value={gy} onchange={(e) => setQuery({ y: e.target.value })}>{#each Object.keys(M) as k}<option value={k}>{label(k, app.roast)}</option>{/each}</select></label><Info k={gy} />
   </div>
   <div class="panel" bind:clientWidth={w}>
     {#if pts}<svg width={w - 44} height={H} viewBox="0 0 {w} {H}" role="img" aria-label="{M[gx].s} et {M[gy].s}">
@@ -52,9 +54,9 @@
     <p class="note">Un point par député ayant siégé pour au moins 300 scrutins. L'échelle verticale est compressée (racine carrée) pour séparer les petites valeurs.</p>
   </div>
 {:else}
-  <div class="controls"><div class="seg">{#each Object.keys(sets) as s}<button class={{ on: set === s }} onclick={() => setQuery({ vue: s, tri: '', sens: '' })}>{s}</button>{/each}</div><span style="color:var(--page-ink2);font-size:.87rem">{rows.length} députés</span></div>
+  <div class="controls"><div class="seg">{#each Object.keys(sets) as s}<button class={{ on: set === s }} onclick={() => setQuery({ vue: s, tri: '', sens: '' })} {@attach tip(A[s])}>{s}</button>{/each}</div><span style="color:var(--page-ink2);font-size:.87rem">{rows.length} députés</span></div>
   <div class="panel flat"><div class="scroll"><table>
-    <thead><tr><th><button onclick={() => setQuery({ tri: 'nom', sens: sort === 'nom' && q.sens !== 'desc' ? 'desc' : 'asc' })}>Nom</button></th><th>Groupe</th><th>Circonscription</th>{#each cols as c}<th class="r" aria-sort={sort === c ? (dir === -1 ? 'descending' : 'ascending') : undefined}><button class={{ act: sort === c }} onclick={() => by(c)} {@attach tip(M[c].d)}>{label(c, app.roast)}{sort === c ? (dir === -1 ? ' ↓' : ' ↑') : ''}</button></th>{/each}</tr></thead>
+    <thead><tr><th><button onclick={() => setQuery({ tri: 'nom', sens: sort === 'nom' && q.sens !== 'desc' ? 'desc' : 'asc' })}>Nom</button></th><th>Groupe</th><th>Circonscription</th>{#each cols as c}<th class="r" aria-sort={sort === c ? (dir === -1 ? 'descending' : 'ascending') : undefined}><button class={{ act: sort === c }} onclick={() => by(c)} {@attach tip(aide(c))}>{label(c, app.roast)}{sort === c ? (dir === -1 ? ' ↓' : ' ↑') : ''}</button></th>{/each}</tr></thead>
     <tbody>{#each rows.slice(0, limit) as x (x.id)}<tr><td class="nm"><a href="#/depute/{x.id}">{x.n}</a></td><td><Gr g={x.g} /></td><td class="mut">{x.dep} {x.circo}</td>
       {#each cols as c}{const z = $derived(x[c] == null ? 0 : Math.max(0, Math.min(1, (x[c] - ext[c][0]) / (ext[c][1] - ext[c][0] || 1))))}<td class="r c"><i style="width:{z * 88}%"></i><span class={{ mut: x[c] == null }}>{M[c].f(x[c])}</span></td>{/each}</tr>{/each}</tbody>
   </table></div>

@@ -1,6 +1,8 @@
 <script>
   import { app, G, ORDER, setQuery } from '../lib/store.svelte.js'
-  import { M, label } from '../lib/metrics.js'
+  import { M, aide, label } from '../lib/metrics.js'
+  import { tip } from '../ui/tip.svelte.js'
+  import Info from '../ui/Info.svelte'
   import Dep from '../ui/Dep.svelte'
   import Bars from '../ui/Bars.svelte'
   // sens : -1 = du plus au moins ; phrase roast par catégorie
@@ -44,13 +46,13 @@
     <div class="panel"><div class="scroll"><table class="cl"><thead><tr><th class="r">Rang</th><th>Député</th><th class="ci">Circonscription</th><th class="r">{M[k].s}</th></tr></thead><tbody>
       {#each rank(k, entry[1], 50) as x, i}<tr><td class="r mut">{i + 1}</td><td><Dep id={x.id} photo /></td><td class="mut ci">{x.dep}{x.role ? `, ${x.role.toLowerCase()}` : ''}</td><td class="r num">{M[k].f(x[k])}</td></tr>{/each}
     </tbody></table></div></div>
-    <div class="panel" style="align-self:start"><header><h2>Par groupe</h2><p>Valeur médiane des députés du groupe.</p></header><Bars rows={byG} f={M[k].f} lab="62px" /><p class="note" style="margin-top:14px">{M[k].d}</p></div>
+    <div class="panel" style="align-self:start"><header><h2>Par groupe</h2><p>Valeur médiane des députés du groupe.</p></header><Bars rows={byG} f={M[k].f} lab="62px" /><h3 style="margin-top:18px">Pourquoi c'est utile</h3><p class="note">{M[k].w}</p>{#if app.roast}<p class="note" style="margin-top:8px">{M[k].d}</p>{/if}</div>
   </div>
 {:else}
   {#each cats as [s, r, list]}
-    <section class="sect" style="margin-top:28px"><h2 style="margin-bottom:12px">{app.roast ? r : s}</h2>
+    <section class="sect" style="margin-top:28px"><h2 style="margin-bottom:12px">{app.roast ? r : s} <Info a={s} /></h2>
       <div class="cards">{#each list as [key, dir, sfx]}
-        <article class="panel"><h3><a href="#/palmares/{key}{sfx ? '/' + sfx : ''}">{title(key, sfx ?? '')}</a></h3>
+        <article class="panel"><h3><a href="#/palmares/{key}{sfx ? '/' + sfx : ''}" {@attach tip(aide(key))}>{title(key, sfx ?? '')}</a> <Info k={key} /></h3>
           {#if app.roast}<p class="mut">{pun(key, sfx ?? '')}</p>{/if}
           <ol>{#each rank(key, dir, 5) as x, i}<li class={{ first: i === 0 }}><Dep id={x.id} photo={i === 0} /><span class="num">{M[key].f(x[key])}</span></li>{/each}</ol></article>
       {/each}</div></section>

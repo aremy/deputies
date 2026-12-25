@@ -1,4 +1,6 @@
 <script>
+  import Info from '../ui/Info.svelte'
+  import Mot from '../ui/Mot.svelte'
   import { app, G, ORDER, scrutins, votesOf, byId } from '../lib/store.svelte.js'
   import { day, int, pc, POS, url } from '../lib/fmt.js'
   import Hemi from '../ui/Hemi.svelte'
@@ -23,12 +25,12 @@
     <p class="note">Vert : pour. Rouge : contre. Ocre : abstention. Vide : pas de vote.{s.k === 'censure' ? ' Pour une motion de censure, seuls les votes pour sont recensés.' : ''}</p></div>
   <div class="grid" style="align-content:start">
     {#if s.ad >= 0 || s.dem}<div class="panel">{#if s.ad >= 0}{const a = $derived(app.deps[s.ad])}<p>Amendement de <Dep id={a.id} />{#if v && v[a.id] === 1}<b class="v3">, {app.roast ? 'qui n’est pas venu le voter' : 'absent lors du vote'}</b>{/if}</p>{/if}{#if s.dem}<p class="mut">Scrutin public demandé par <Gr g={s.dem} link /></p>{/if}</div>{/if}
-    {#if flip.length}<div class="panel"><header><h3>{app.roast ? 'Ils avaient piscine' : "L'absence a compté"}</h3><p>Au complet et uni, chacun de ces groupes aurait inversé le résultat à lui seul, les autres votes étant inchangés.</p></header>{#each flip as r}<p><Gr g={r.g} link /> : {r.c[1]} absents pour {Math.abs(s.p - s.c)} voix d'écart</p>{/each}</div>{/if}
-    <div class="panel"><header><h3>{app.roast ? 'Les rebelles du jour' : 'Votes contre la ligne de leur groupe'} ({rebels.length})</h3></header><ul class="list sc">{#each rebels as x}<li class="row"><Dep id={x.id} /><span class="v v{v[x.id]}">{POS[v[x.id]]}</span></li>{:else}<li class="mut">Aucun.</li>{/each}</ul></div>
+    {#if flip.length}<div class="panel"><header><h3>{app.roast ? 'Ils avaient piscine' : "L'absence a compté"} <Info a="flip" /></h3><p>Au complet et uni, chacun de ces groupes aurait inversé le résultat à lui seul, les autres votes étant inchangés.</p></header>{#each flip as r}<p><Gr g={r.g} link /> : {r.c[1]} absents pour {Math.abs(s.p - s.c)} voix d'écart</p>{/each}</div>{/if}
+    <div class="panel"><header><h3>{app.roast ? 'Les rebelles du jour' : 'Votes contre la ligne de leur groupe'} ({rebels.length}) <Info a="rebelles" /></h3></header><ul class="list sc">{#each rebels as x}<li class="row"><Dep id={x.id} /><span class="v v{v[x.id]}">{POS[v[x.id]]}</span></li>{:else}<li class="mut">Aucun.</li>{/each}</ul></div>
   </div>
 </div>
 <div class="grid side" style="margin-top:16px">
-  <div class="panel"><header><h2>Par groupe</h2></header><div class="scroll"><table><thead><tr><th>Groupe</th><th style="width:48%;min-width:90px">Répartition</th><th class="r">Pour</th><th class="r">Contre</th><th class="r">Abst.</th><th class="r">Absents</th></tr></thead><tbody>{#each rows as r}<tr><td><Gr g={r.g} link /></td><td><div class="st">{#each [2, 3, 4] as k}{#if r.c[k]}<i style="flex:{r.c[k]};background:{C[k]}"></i>{/if}{/each}{#if r.c[1] + r.c[5]}<i style="flex:{r.c[1] + r.c[5]};background:var(--line2)"></i>{/if}</div></td>{#each [2, 3, 4, 1] as k}<td class="r">{r.c[k]}</td>{/each}</tr>{/each}</tbody></table></div></div>
+  <div class="panel"><header><h2>Par groupe</h2></header><div class="scroll"><table><thead><tr><th>Groupe</th><th style="width:48%;min-width:90px"><Mot a="repartition">Répartition</Mot></th><th class="r"><Mot a="pour">Pour</Mot></th><th class="r"><Mot a="contre">Contre</Mot></th><th class="r"><Mot a="abstvote">Abst.</Mot></th><th class="r"><Mot a="absents">Absents</Mot></th></tr></thead><tbody>{#each rows as r}<tr><td><Gr g={r.g} link /></td><td><div class="st">{#each [2, 3, 4] as k}{#if r.c[k]}<i style="flex:{r.c[k]};background:{C[k]}"></i>{/if}{/each}{#if r.c[1] + r.c[5]}<i style="flex:{r.c[1] + r.c[5]};background:var(--line2)"></i>{/if}</div></td>{#each [2, 3, 4, 1] as k}<td class="r">{r.c[k]}</td>{/each}</tr>{/each}</tbody></table></div></div>
   <div class="panel"><div class="controls"><select bind:value={g} aria-label="Groupe"><option value="">Tous les groupes</option>{#each ORDER as q}<option>{q}</option>{/each}</select><select bind:value={only} aria-label="Position"><option value="">Toutes positions</option>{#each [2, 3, 4, 1, 5] as k}<option value={String(k)}>{POS[k]}</option>{/each}</select></div><ul class="list sc" style="max-height:420px">{#each list as x (x.id)}<li class="row"><Dep id={x.id} /><span class="v v{v[x.id]}">{POS[v[x.id]]}</span></li>{/each}</ul></div>
 </div>
 <p class="lead" style="font-size:.85rem;margin-top:10px">Les groupes affichés dans le détail nominatif sont les groupes actuels des députés.</p>

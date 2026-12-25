@@ -1,13 +1,15 @@
 <script>
   // Barres horizontales : rows = [{ k, v, c?, h?, t? }]
   import { tip } from './tip.svelte.js'
+  import Mot from './Mot.svelte'
+  import { sort } from '../lib/aide.js'
   import Gr from './Gr.svelte'
   let { rows, f = (v) => v, max = null, lab = '110px' } = $props()
   let top = $derived(max ?? Math.max(...rows.map((r) => r.v ?? 0), 1e-9))
 </script>
 <div class="b" style="--l:{lab}">
   {#each rows as r}
-    <div class="k">{#if r.g}<Gr g={r.g} link />{:else if r.h}<a href={r.h}>{r.k}</a>{:else}{r.k}{/if}</div>
+    <div class="k">{#if r.g}<Gr g={r.g} link />{:else if r.h}<a href={r.h}>{r.k}</a>{:else if sort(r.k)}<Mot c={sort(r.k)}>{r.k}</Mot>{:else}{r.k}{/if}</div>
     <div class="t" {@attach tip(r.t)}><i style="width:{Math.max(0, (100 * (r.v ?? 0)) / top) * .82}%;background:{r.c ?? 'var(--bar)'}"></i><span>{f(r.v)}</span></div>
   {/each}
 </div>

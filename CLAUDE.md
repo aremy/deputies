@@ -17,6 +17,10 @@ Pipeline Python (`pipeline/`) qui produit des JSON statiques, lus par un site Sv
 - Ne jamais publier les conjoints, les noms de collaborateurs ni les déclarations de patrimoine des parlementaires.
 - Mode roast : mêmes chiffres que le mode sérieux, et aucune insinuation d'illégalité.
 
+## Interface
+
+- Tout indicateur, onglet ou en-tête chiffré a une aide au survol : définition et « Pourquoi c'est utile ». Textes dans `src/lib/metrics.js` (indicateurs individuels) et `src/lib/aide.js` (le reste), affichés avec `Info` ou `Mot`. Vérifier la définition dans `pipeline/`.
+
 ## Publication
 
 Tout push sur `main` republie le site : travailler sur une branche.

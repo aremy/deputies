@@ -1,4 +1,5 @@
 <script>
+  import Info from './Info.svelte'
   // Déclaration d'intérêts, commune aux députés et aux sénateurs.
   import { eur, day, int } from '../lib/fmt.js'
   import { app } from '../lib/store.svelte.js'
@@ -10,11 +11,11 @@
 </script>
 <div class="grid g2">
   <div class="panel">
-    <header><h3>{app.roast ? 'Le bas de laine' : 'Participations financières'}</h3><p>{h.parts.length ? `${h.parts.length} ligne${h.parts.length > 1 ? 's' : ''}, ${eur(h.total_parts)} au total` : 'Aucune participation déclarée'}</p></header>
+    <header><h3>{app.roast ? 'Le bas de laine' : 'Participations financières'} <Info a="participations" /></h3><p>{h.parts.length ? `${h.parts.length} ligne${h.parts.length > 1 ? 's' : ''}, ${eur(h.total_parts)} au total` : 'Aucune participation déclarée'}</p></header>
     {#if h.parts.length}<div class="sc"><table><tbody>{#each h.parts as p}<tr><td>{p.n}{#if p.cap && p.cap !== '0'}<span class="mut">, {p.cap} % du capital</span>{/if}</td><td class="r num">{eur(p.eval)}</td></tr>{/each}</tbody></table></div>{/if}
   </div>
   <div class="panel">
-    <header><h3>{app.roast ? 'Les à-côtés' : 'Revenus déclarés hors mandat parlementaire'}</h3><p>Activités, directions, conseil et mandats locaux. Brut ou net selon la déclaration.</p></header>
+    <header><h3>{app.roast ? 'Les à-côtés' : 'Revenus déclarés hors mandat parlementaire'} <Info a="revenus" /></h3><p>Activités, directions, conseil et mandats locaux. Brut ou net selon la déclaration.</p></header>
     {#if rev.length}<Bars rows={rev.map(([y, v]) => ({ k: y, v }))} f={eur} lab="44px" />{:else}<p class="mut">Aucun montant déclaré.</p>{/if}
   </div>
 </div>
