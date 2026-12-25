@@ -49,7 +49,15 @@ Dependabot propose chaque semaine les mises à jour uv, npm et GitHub Actions. R
 
 ## Mise à jour chaque nuit
 
-`.github/workflows/nuit.yml` télécharge, recalcule et publie sur GitHub Pages. À activer dans *Settings > Pages > Source : GitHub Actions*. Pages sur un dépôt privé demande une offre GitHub payante.
+`.github/workflows/publier.yml` découple trois étapes et saute celles dont le résultat est déjà en cache :
+
+| Déclencheur | Télécharge | Calcule | Construit et publie |
+|---|---|---|---|
+| chaque nuit, ou lancement manuel | ce qui a changé | oui | oui |
+| push qui modifie `pipeline/` ou `uv.lock` | non | oui | oui |
+| tout autre push | non | non | oui |
+
+GitHub efface un cache inutilisé pendant 7 jours ; l'étape manquante est alors refaite. À activer dans *Settings > Pages > Source : GitHub Actions*.
 
 La publication s'arrête si plus de 2 % des scrutins recalculés s'écartent des totaux officiels.
 

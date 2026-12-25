@@ -1,0 +1,102 @@
+# Trois étapes découplées, chacune sautée si son résultat existe déjà en cache :
+#   - télécharger les archives brutes : chaque nuit, à la demande, ou si le cache est vide ;
+#   - calculer public/data : après un téléchargement, ou si le pipeline a changé ;
+#   - construire et publier le site : toujours. Un push qui ne touche que le site va droit ici.
+name: Publication
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pages: read
+    env:
+      UV_LOCKED: 1 # échoue si uv.lock n'est pas à jour
+      UV_NO_DEV: 1
+      NEUF: ${{ github.event_name != 'push' }} # nuit ou demande manuelle : données fraîches exigées
+    outputs:
+      cle: ${{ steps.cle.outputs.cle }}
+    steps:
+      # En premier : si Pages n'est pas activé, l'échec est immédiat.
+      - uses: actions/configure-pages@v6
+      - uses: actions/checkout@v7
+      # Les données calculées sont liées au code du pipeline : le modifier impose un nouveau calcul.
+      - uses: actions/cache/restore@v6
+        id: calcul
+        if: env.NEUF == 'false'
+        with:
+          path: public/data
+          key: donnees-${{ hashFiles('pipeline/*.py', 'uv.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: donnees-${{ hashFiles('pipeline/*.py', 'uv.lock') }}-
+      - uses: astral-sh/setup-uv@v10.4.2 # installe aussi le Python de .python-version
+        if: steps.calcul.outputs.cache-matched-key == ''
+        with: { enable-cache: true }
+      - uses: actions/cache/restore@v6
+        id: brut
+        if: steps.calcul.outputs.cache-matched-key == ''
+        with:
+          path: .cache/raw
+          key: raw-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: raw-
+      - name: Télécharger ce qui a changé
+        id: telecharger
+        if: steps.calcul.outputs.cache-matched-key == '' && (env.NEUF == 'true' || steps.brut.outputs.cache-matched-key == '')
+        run: uv run pipeline/fetch.py
+      # Sauvegarde aussitôt : un échec plus loin ne fait pas perdre les 650 Mo.
+      - uses: actions/cache/save@v6
+        if: steps.telecharger.outcome == 'success'
+        with:
+          path: .cache/raw
+          key: raw-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Calculer
+        id: calculer
+        if: steps.calcul.outputs.cache-matched-key == ''
+        run: uv run pipeline/build.py
+      - uses: actions/cache/save@v6
+        if: steps.calculer.outcome == 'success'
+        with:
+          path: public/data
+          key: donnees-${{ hashFiles('pipeline/*.py', 'uv.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - id: cle
+        env:
+          TROUVEE: ${{ steps.calcul.outputs.cache-matched-key }}
+          NOUVELLE: donnees-${{ hashFiles('pipeline/*.py', 'uv.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: echo "cle=${TROUVEE:-$NOUVELLE}" >> "$GITHUB_OUTPUT"
+
+  site:
+    needs: donnees
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache/restore@v6
+        with:
+          path: public/data
+          key: ${{ needs.donnees.outputs.cle }}
+          fail-on-cache-miss: true
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+      - id: deploy
+        uses: actions/deploy-pages@v5
