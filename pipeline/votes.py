@@ -1,8 +1,8 @@
 """Scrutins publics : matrice député × scrutin et indicateurs dérivés."""
+
 from __future__ import annotations
 
 import re
-from collections import defaultdict
 
 import numpy as np
 
@@ -32,17 +32,14 @@ def kind(t: str) -> str:
 
 
 def load(deps):
-    rows = []
-    for r in read_json("scrutins.zip"):
-        rows.append(r["scrutin"])
-    rows.sort(key=lambda s: int(s["numero"]))
+    rows = sorted((r["scrutin"] for r in read_json("scrutins.zip")), key=lambda s: int(s["numero"]))
     ids = sorted(deps, key=lambda u: (fold(deps[u]["nom"]), fold(deps[u]["prenom"])))
     ix = {u: i for i, u in enumerate(ids)}
     n, m = len(ids), len(rows)
     V = np.zeros((n, m), np.uint8)
-    D = np.zeros((n, m), bool)      # vote par délégation
+    D = np.zeros((n, m), bool)  # vote par délégation
     G = np.full((n, m), GCODE["NI"], np.int8)
-    fix = []                          # mises au point : (député, scrutin, vote déclaré après coup)
+    fix = []  # mises au point : (député, scrutin, vote déclaré après coup)
     S = []
     dates = [s["dateScrutin"] for s in rows]
     uniq = sorted(set(dates))
@@ -74,14 +71,25 @@ def load(deps):
         dos = (s.get("objet") or {}).get("dossierLegislatif") or {}
         m_ = re.search(r"(?:de la |du |de l'|d'une |d'un |la |le )?((?:proposition|projet) de .*)$", t)
         texte = dos.get("libelle") or (m_.group(1) if m_ else "")
-        S.append({
-            "n": int(s["numero"]), "d": s["dateScrutin"], "t": t[0].upper() + t[1:], "k": k,
-            "p": int(dec["pour"]), "c": int(dec["contre"]), "a": int(dec["abstentions"]),
-            "req": int(s["syntheseVote"]["nbrSuffragesRequis"] or 0),
-            "ok": s["sort"]["code"] == "adopté", "dos": dos.get("dossierRef"), "texte": texte,
-            "th": theme(texte or t), "ty": s["typeVote"]["codeTypeVote"], "seance": s.get("seanceRef"),
-            "dem": sorted({g for a in L((s.get("demandeur") or {}).get("texte")) for g in demandeurs(a)}),
-        })
+        S.append(
+            {
+                "n": int(s["numero"]),
+                "d": s["dateScrutin"],
+                "t": t[0].upper() + t[1:],
+                "k": k,
+                "p": int(dec["pour"]),
+                "c": int(dec["contre"]),
+                "a": int(dec["abstentions"]),
+                "req": int(s["syntheseVote"]["nbrSuffragesRequis"] or 0),
+                "ok": s["sort"]["code"] == "adopté",
+                "dos": dos.get("dossierRef"),
+                "texte": texte,
+                "th": theme(texte or t),
+                "ty": s["typeVote"]["codeTypeVote"],
+                "seance": s.get("seanceRef"),
+                "dem": sorted({g for a in L((s.get("demandeur") or {}).get("texte")) for g in demandeurs(a)}),
+            }
+        )
     # Motions de censure : seuls les « pour » sont recensés, ne pas voter n'est pas une absence.
     moc = [j for j, s in enumerate(S) if s["ty"] == "MOC"]
     for j in moc:
@@ -89,9 +97,21 @@ def load(deps):
     return ids, ix, S, V, D, G, fix
 
 
-NOMS = [("rassemblement national", "RN"), ("france insoumise", "LFI"), ("ensemble pour", "EPR"), ("socialistes", "SOC"),
-        ("droite republicaine", "DR"), ("ecologiste", "ECO"), ("horizons", "HOR"), ("union des droites", "UDR"), ('"udr"', "UDR"),
-        ("a droite", "UDR"), ("libertes, independants", "LIOT"), ("les democrates", "DEM"), ("gauche democrate", "GDR")]
+NOMS = [
+    ("rassemblement national", "RN"),
+    ("france insoumise", "LFI"),
+    ("ensemble pour", "EPR"),
+    ("socialistes", "SOC"),
+    ("droite republicaine", "DR"),
+    ("ecologiste", "ECO"),
+    ("horizons", "HOR"),
+    ("union des droites", "UDR"),
+    ('"udr"', "UDR"),
+    ("a droite", "UDR"),
+    ("libertes, independants", "LIOT"),
+    ("les democrates", "DEM"),
+    ("gauche democrate", "GDR"),
+]
 
 
 def demandeurs(txt: str):
@@ -118,9 +138,9 @@ def group_positions(V, G):
 def similarity(V, min_common=150):
     """Taux d'accord entre députés sur les scrutins où les deux se sont exprimés."""
     X = [(V == c).astype(np.float32) for c in (2, 3, 4)]
-    E = sum(X)
+    E = np.sum(X, axis=0)
     common = E @ E.T
-    same = sum(x @ x.T for x in X)
+    same = np.sum([x @ x.T for x in X], axis=0)
     with np.errstate(invalid="ignore", divide="ignore"):
         A = np.where(common >= min_common, same / common, np.nan)
     np.fill_diagonal(A, np.nan)

@@ -1,3 +1,0 @@
-numpy>=2
-orjson>=3.10
-lxml>=5

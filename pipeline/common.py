@@ -1,4 +1,5 @@
 """Utilitaires partagés : lecture des archives, normalisation, écriture JSON."""
+
 from __future__ import annotations
 
 import re
@@ -60,7 +61,7 @@ def read_zip(name: str, pattern: str = r"\.json$"):
 
 
 def read_json(name: str, pattern: str = r"\.json$"):
-    for n, b in read_zip(name, pattern):
+    for _, b in read_zip(name, pattern):
         yield orjson.loads(b)
 
 
@@ -98,24 +99,56 @@ def age(born: str, on: date) -> int:
     return on.year - y - ((on.month, on.day) < (m, dd))
 
 
-THEMES = [
-    ("Budget & impôts", r"finances|fin de gestion|budget|fiscal|impot|taxe|tva|comptes publics|reglement du budget|fraude|heritage|patrimoine des"),
-    ("Santé & social", r"securite sociale|sante|soin|medic|hopita|aide a mourir|palliatif|maladie|handicap|retraite|autonomie|cancer|sage|infirm|pharma|vieill|social|pathologi|malade|substances perfluo"),
+_THEMES = [
+    (
+        "Budget & impôts",
+        r"finances|fin de gestion|budget|fiscal|impot|taxe|tva|comptes publics|reglement du budget|fraude|heritage|patrimoine des",
+    ),
+    (
+        "Santé & social",
+        r"securite sociale|sante|soin|medic|hopita|aide a mourir|palliatif|maladie|handicap|retraite|autonomie|cancer|sage|infirm|pharma|vieill|social|pathologi|malade|substances perfluo",
+    ),
     ("Agriculture", r"agricol|agricult|elevage|viti|alimenta|pesticide|foret|forest|peche|loup|eleveur|semence"),
-    ("Écologie & énergie", r"energ|climat|environnement|ecolog|nucleaire|eau\b|biodivers|pollu|pfas|plastique|dechet|eolien|renouvelable|artificialisation|zfe|carbone|animal|animaux|chien|chat|montagne|frelon|faibles emissions|perfluoro"),
-    ("Sécurité & justice", r"securite|justice|penal|police|gendarm|narco|crimin|delinqu|prison|terror|violence|viol\b|mineurs|incendie|ordre public|detention|magistrat|tranquillite|rave|avoirs saisis|expert judiciaire|victime|plainte|mariages simules|devoir conjugal"),
+    (
+        "Écologie & énergie",
+        r"energ|climat|environnement|ecolog|nucleaire|eau\b|biodivers|pollu|pfas|plastique|dechet|eolien|renouvelable|artificialisation|zfe|carbone|animal|animaux|chien|chat|montagne|frelon|faibles emissions|perfluoro",
+    ),
+    (
+        "Sécurité & justice",
+        r"securite|justice|penal|police|gendarm|narco|crimin|delinqu|prison|terror|violence|viol\b|mineurs|incendie|ordre public|detention|magistrat|tranquillite|rave|avoirs saisis|expert judiciaire|victime|plainte|mariages simules|devoir conjugal",
+    ),
     ("Immigration", r"immigr|etranger|asile|nationalite|droit du sol|retention|sejour|algerien|frontiere"),
     ("Logement", r"logement|habitat|loyer|locat|urbanisme|immobili|copropriete|squat|construction"),
-    ("Travail & économie", r"travail|emploi|salaire|chomage|entreprise|econom|commerce|industri|simplification|consomm|banque|artisan|acierie|nationalis|concurrence|bancaire|apprenti|titre restaurant|contrat de professionnalisation|epargne|debits de boissons|ascenceur"),
-    ("Éducation & culture", r"education|ecole|scolaire|enseign|universit|etudiant|culture|audiovisuel|presse|patrimoine|sport|jeux olympiques|langue|recherche|enfan|jeunesse|parcoursup|reseaux sociaux|cinema"),
-    ("International & défense", r"militaire|defense|accord|convention|traite|ukraine|europe|international|armee|mercosur|gaza|israel|palestin|outre mer|protocole"),
-    ("Outre-mer & territoires", r"mayotte|outre|caledonie|corse|collectivite|commune|maire|municip|territoire|elu local|reunion|martinique|guadeloupe|guyane|departement|region"),
-    ("Institutions & société", r"constitution|election|electoral|motion|censure|referendum|assemblee|laicite|discrimin|egalite|vote|scrutin|parlement|voile|association|code noir|indivision|etat civil"),
+    (
+        "Travail & économie",
+        r"travail|emploi|salaire|chomage|entreprise|econom|commerce|industri|simplification|consomm|banque|artisan|acierie|nationalis|concurrence|bancaire|apprenti|titre restaurant|contrat de professionnalisation|epargne|debits de boissons|ascenceur",
+    ),
+    (
+        "Éducation & culture",
+        r"education|ecole|scolaire|enseign|universit|etudiant|culture|audiovisuel|presse|patrimoine|sport|jeux olympiques|langue|recherche|enfan|jeunesse|parcoursup|reseaux sociaux|cinema",
+    ),
+    (
+        "International & défense",
+        r"militaire|defense|accord|convention|traite|ukraine|europe|international|armee|mercosur|gaza|israel|palestin|outre mer|protocole",
+    ),
+    (
+        "Outre-mer & territoires",
+        r"mayotte|outre|caledonie|corse|collectivite|commune|maire|municip|territoire|elu local|reunion|martinique|guadeloupe|guyane|departement|region",
+    ),
+    (
+        "Institutions & société",
+        r"constitution|election|electoral|motion|censure|referendum|assemblee|laicite|discrimin|egalite|vote|scrutin|parlement|voile|association|code noir|indivision|etat civil",
+    ),
 ]
-THEMES = [(n, re.compile(r)) for n, r in THEMES]
+THEMES = [(n, re.compile(r)) for n, r in _THEMES]
 # Certains thèmes doivent primer sur les mots génériques (« sécurité sociale » n'est pas « sécurité »).
 PRIOR = [
-    ("Santé & social", re.compile(r"securite sociale|aide a mourir|palliatif|fin de vie|audioprothes|patient|mortalite infantile|homosexu")),
+    (
+        "Santé & social",
+        re.compile(
+            r"securite sociale|aide a mourir|palliatif|fin de vie|audioprothes|patient|mortalite infantile|homosexu"
+        ),
+    ),
     ("Outre-mer & territoires", re.compile(r"mayotte|caledonie|vie chere|octroi de mer|chlordecone")),
     ("Agriculture", re.compile(r"agricol|agricult")),
     ("International & défense", re.compile(r"programmation militaire")),

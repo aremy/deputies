@@ -17,16 +17,19 @@ jobs:
   publier:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      UV_LOCKED: 1 # échoue si uv.lock n'est pas à jour
+      UV_NO_DEV: 1
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.13', cache: pip }
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2 # installe aussi le Python de .python-version
+        with: { enable-cache: true }
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
-      - run: pip install -r requirements.txt
+      - run: uv sync
       - run: npm ci
       # Les archives brutes sont gardées d'une nuit à l'autre : seules celles qui ont changé sont retéléchargées.
       - uses: actions/cache@v4

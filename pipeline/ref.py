@@ -1,4 +1,5 @@
 """Référentiel : organes, acteurs, mandats de la législature en cours."""
+
 from __future__ import annotations
 
 from datetime import date
@@ -21,9 +22,14 @@ def load_deputes(organes, today: date):
         name = f"{idt['prenom']} {idt['nom']}"
         others[uid] = name
         sieges = [m for m in mandats if m["typeOrgane"] == "ASSEMBLEE"]
-        cur = [m for m in sieges if m["legislature"] == LEG and (m.get("mandature") or {}).get("datePriseFonction", 1) is not None]
+        cur = [
+            m
+            for m in sieges
+            if m["legislature"] == LEG and (m.get("mandature") or {}).get("datePriseFonction", 1) is not None
+        ]
         if not cur:
             continue
+
         # Piège : pour un suppléant (ou un ministre qui revient), dateDebut est la date d'élection
         # du titulaire. Seule datePriseFonction dit quand la personne a réellement siégé.
         def prise(m):
@@ -44,14 +50,21 @@ def load_deputes(organes, today: date):
             q = m["infosQualite"].get("codeQualite") or ""
             if t == "GP" and m["legislature"] == LEG:
                 groupes.append({"g": gcode(o.get("libelleAbrev")), "du": m["dateDebut"], "au": end, "q": q})
-            elif t in ("COMPER", "CNPE", "CNPS", "DELEG", "DELEGBUREAU", "MISINFO", "BUREAU") and m["legislature"] == LEG and not end:
-                (commissions if t == "COMPER" else fonctions).append({"n": o.get("libelleAbrege") or o.get("libelle"), "q": q})
+            elif (
+                t in ("COMPER", "CNPE", "CNPS", "DELEG", "DELEGBUREAU", "MISINFO", "BUREAU")
+                and m["legislature"] == LEG
+                and not end
+            ):
+                (commissions if t == "COMPER" else fonctions).append(
+                    {"n": o.get("libelleAbrege") or o.get("libelle"), "q": q}
+                )
             elif t in ("GA", "GEVI") and m["legislature"] == LEG and not end:
                 amities.append({"n": o.get("libelle"), "q": q})
             elif t in ("MINISTERE", "GOUVERNEMENT") and q and q != "Membre":
                 gouv.append({"q": q, "n": o.get("libelle"), "du": m["dateDebut"], "au": end})
             elif t == "ORGEXTPARL" and not end:
                 organismes.append({"n": o.get("libelle"), "q": q})
+
         def dedup(items):
             """Un même organe peut porter plusieurs mandats (membre puis président) : on garde le titre le plus élevé."""
             out = {}
@@ -82,20 +95,41 @@ def load_deputes(organes, today: date):
         born = born if isinstance(born, str) else None
         prof = a.get("profession") or {}
         soc = prof.get("socProcINSEE") or {}
-        tw = [x.get("valElec") for x in L((a.get("adresses") or {}).get("adresse")) if x.get("typeLibelle") == "Twitter"]
+        tw = [
+            x.get("valElec") for x in L((a.get("adresses") or {}).get("adresse")) if x.get("typeLibelle") == "Twitter"
+        ]
         deps[uid] = {
-            "id": uid, "civ": idt["civ"], "prenom": idt["prenom"], "nom": idt["nom"], "n": name,
-            "g": merged[-1]["g"] if merged else "NI", "groupes": merged, "actif": actif,
-            "periods": periods, "du": periods[0][0], "au": None if actif else periods[-1][1],
+            "id": uid,
+            "civ": idt["civ"],
+            "prenom": idt["prenom"],
+            "nom": idt["nom"],
+            "n": name,
+            "g": merged[-1]["g"] if merged else "NI",
+            "groupes": merged,
+            "actif": actif,
+            "periods": periods,
+            "du": periods[0][0],
+            "au": None if actif else periods[-1][1],
             "cause_fin": (last.get("mandature") or {}).get("causeFin"),
-            "dep": lieu.get("departement"), "ndep": lieu.get("numDepartement"), "circo": lieu.get("numCirco"),
-            "region": lieu.get("region"), "place": (last.get("mandature") or {}).get("placeHemicycle"),
-            "age": age(born, today) if born else None, "ne": born,
-            "prof": text(nil(prof.get("libelleCourant"))) or None, "csp": nil(soc.get("famSocPro")),
+            "dep": lieu.get("departement"),
+            "ndep": lieu.get("numDepartement"),
+            "circo": lieu.get("numCirco"),
+            "region": lieu.get("region"),
+            "place": (last.get("mandature") or {}).get("placeHemicycle"),
+            "age": age(born, today) if born else None,
+            "ne": born,
+            "prof": text(nil(prof.get("libelleCourant"))) or None,
+            "csp": nil(soc.get("famSocPro")),
             "legs": sorted({int(m["legislature"]) for m in sieges if m["legislature"]}),
             "anciennete": round(jours / 365.25, 1),
-            "commissions": commissions, "fonctions": fonctions, "amities": amities, "gouv": gouv, "organismes": organismes,
-            "nmandats": len(mandats), "hatvp_url": nil(a.get("uri_hatvp")), "twitter": tw[0] if tw else None,
+            "commissions": commissions,
+            "fonctions": fonctions,
+            "amities": amities,
+            "gouv": gouv,
+            "organismes": organismes,
+            "nmandats": len(mandats),
+            "hatvp_url": nil(a.get("uri_hatvp")),
+            "twitter": tw[0] if tw else None,
             "ncollab": len(L((last.get("collaborateurs") or {}).get("collaborateur"))),
         }
     return deps, others
@@ -117,7 +151,12 @@ def load_deports():
     for r in read_json("acteurs.zip", r"/deport/"):
         x = r["deport"]
         if x["legislature"] == LEG:
-            out.setdefault(x["refActeur"], []).append({
-                "le": d(x["datePublication"]), "portee": x["portee"]["libelle"],
-                "cible": text((x.get("cible") or {}).get("referenceTextuelle")), "motif": text(x.get("explication"))})
+            out.setdefault(x["refActeur"], []).append(
+                {
+                    "le": d(x["datePublication"]),
+                    "portee": x["portee"]["libelle"],
+                    "cible": text((x.get("cible") or {}).get("referenceTextuelle")),
+                    "motif": text(x.get("explication")),
+                }
+            )
     return out

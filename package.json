@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "data": "python3 pipeline/fetch.py && python3 pipeline/build.py",
+    "data": "uv run pipeline/fetch.py && uv run pipeline/build.py",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"

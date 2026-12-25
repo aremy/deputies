@@ -6,10 +6,10 @@ Votes, présence, commissions, amendements, questions, comptes rendus de séance
 
 ## Lancer
 
-Il faut Python 3.13 et Node 22.
+Il faut [uv](https://docs.astral.sh/uv/) (qui installe Python 3.13 au besoin) et Node 22.
 
 ```bash
-pip install -r requirements.txt && npm install
+uv sync && npm install && uv run pre-commit install
 ```
 
 ```bash
@@ -36,6 +36,16 @@ npm run dev
 | `pipeline/projections.py` | habitudes de vote et test à l'aveugle |
 | `pipeline/build.py` | assemble tout dans `public/data` |
 | `src/` | site Svelte ; les deux voix sont dans `src/lib/metrics.js` et dans chaque page |
+
+## Qualité du code Python
+
+Ruff formate et vérifie, Pyright contrôle les types avec le moteur et le niveau de Pylance. Tout est réglé dans `pyproject.toml` et s'applique à quatre endroits : l'éditeur (`.vscode/`), chaque commit (pre-commit), les modifications de Claude Code (`.claude/`) et GitHub (`qualite.yml`).
+
+```bash
+uv run pre-commit run --all-files
+```
+
+Dependabot propose chaque semaine les mises à jour uv, npm et GitHub Actions. Rien n'est fusionné automatiquement, car toute fusion dans `main` republie le site.
 
 ## Mise à jour chaque nuit
 

@@ -1,0 +1,43 @@
+[project]
+name = "hemicycle"
+version = "0.1.0"
+description = "Calcule les données statiques du site Hémicycle à partir de l'open data parlementaire."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = ["lxml>=6", "numpy>=2.3", "orjson>=3.11"]
+
+[dependency-groups]
+dev = ["pre-commit>=4", "pyright>=1.1.414", "ruff>=0.14", "types-lxml"]
+
+[tool.uv]
+package = false # des scripts, pas une bibliothèque à installer
+
+[tool.ruff]
+line-length = 120
+src = ["pipeline"]
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "W",  # pycodestyle, pyflakes
+  "I",            # ordre des imports
+  "B",            # pièges classiques
+  "C4", "PERF", "SIM", "RET", # constructions simplifiables ou coûteuses
+  "PTH",          # pathlib
+  "S",            # sécurité
+  "UP",           # syntaxe moderne
+  "RUF",
+]
+ignore = [
+  "E501",                       # longueur laissée au formateur ; restent les regex et les lexiques
+  "RUF001", "RUF002", "RUF003", # ’ – … sont voulus en français
+  "SIM905",                     # les lexiques en "a b c".split() restent lisibles et comparables
+  "SIM300",                     # `V == POUR` se lit mieux que l'inverse avec des matrices en majuscules
+]
+
+[tool.pyright]
+include = ["pipeline"]
+extraPaths = ["pipeline"]
+pythonVersion = "3.13"
+typeCheckingMode = "standard" # même moteur et même niveau que Pylance (.vscode/settings.json)
+venvPath = "."
+venv = ".venv"

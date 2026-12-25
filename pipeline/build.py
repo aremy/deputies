@@ -1,16 +1,23 @@
 """Assemble tous les indicateurs et écrit les JSON servis par le site statique."""
+
 from __future__ import annotations
 
 import re
-import sys
 import time
 from collections import Counter, defaultdict
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import numpy as np
 
-import activite, amendements, debats, dossiers, hatvp, projections, ref, votes
-from common import GCODE, GROUPES, OUT, THEMES, fold, pct, write
+import activite
+import amendements
+import debats
+import dossiers
+import hatvp
+import projections
+import ref
+import votes
+from common import GCODE, GROUPES, THEMES, fold, pct, write
 
 T0 = time.time()
 
@@ -45,7 +52,7 @@ def main():
     g_sort = np.zeros((len(GROUPES), len(amendements.SORTS)), int)
     mois_am = Counter()
     for r in am:
-        uid, dd, seance, num, typ, aut, co, depot, dsort, sort, why, src, exp, _ = r
+        uid, dd, seance, num, _typ, aut, co, depot, dsort, sort, why, src, _exp, _ = r
         if seance and num:
             nn = re.sub(r"\D", "", num)
             by_key[dd, nn].append(r)
@@ -91,15 +98,27 @@ def main():
     # Rattache chaque scrutin d'amendement à son texte pour connaître auteur et cosignataires
     lien = {}
     for j, s in enumerate(S):
-        s["kk"] = {"sous-amendement": "amendement", "amendement": "amendement", "article": "article", "ensemble": "ensemble"}.get(s["k"], "autre")
+        s["kk"] = {
+            "sous-amendement": "amendement",
+            "amendement": "amendement",
+            "article": "article",
+            "ensemble": "ensemble",
+        }.get(s["k"], "autre")
         s["aut"] = None
         if s["kk"] == "amendement":
             m = re.search(r"n°\s*(?:de )?(\d+)", s["t"])
             if m:
                 # Le dossier manque dans près d'un scrutin sur deux : on retombe sur date + numéro + nom de l'auteur.
-                cand = [r for r in by_key.get((s["dos"], m.group(1)), []) if not r[8] or r[8] == s["d"]] or by_day.get((s["d"], m.group(1)), [])
+                cand = [r for r in by_key.get((s["dos"], m.group(1)), []) if not r[8] or r[8] == s["d"]] or by_day.get(
+                    (s["d"], m.group(1)), []
+                )
                 f = fold(s["t"])
-                cand = [r for r in cand if (r[5] in noms and fold(noms[r[5]].split(" ", 1)[1]).split(" ")[-1] in f) or (r[4] == "Gouvernement" and "gouvernement" in f)]
+                cand = [
+                    r
+                    for r in cand
+                    if (r[5] in noms and fold(noms[r[5]].split(" ", 1)[1]).split(" ")[-1] in f)
+                    or (r[4] == "Gouvernement" and "gouvernement" in f)
+                ]
                 if len(cand) >= 1:
                     lien[j] = cand[0]
                     s["am"] = cand[0][0]
@@ -150,7 +169,7 @@ def main():
         return gday[day]
 
     for k in range(0, len(sets), 4000):
-        part = sets[k:k + 4000]
+        part = sets[k : k + 4000]
         B = np.zeros((N, len(part)), np.float32)
         W = np.full((N, len(part)), -1, np.int8)
         for c, (s, day) in enumerate(part):
@@ -189,7 +208,7 @@ def main():
     XY[actif] = xy
     log("similarités")
 
-    com, com_mois, com_org, jours_com, seances = activite.commissions(deps, organes)
+    com, _com_mois, com_org, jours_com, _seances = activite.commissions(deps, organes)
     q_per, q_th, minis, rub, q_copies, q_list = activite.questions(deps, today)
     log("questions", len(q_copies), "copies")
     DB = debats.run(deps, today)
@@ -261,27 +280,86 @@ def main():
         lex = dd["lex"]
         k1000 = dd["mots"] / 1000
         h = find_h(x, hidx, hborn)
-        rows.append({
-            "id": u, "i": i, "n": x["n"], "nom": x["nom"], "civ": x["civ"], "g": x["g"], "actif": x["actif"], "dep": x["dep"], "ndep": x["ndep"], "circo": x["circo"],
-            "region": x["region"], "age": x["age"], "csp": x["csp"], "prof": x["prof"], "legs": len(x["legs"]), "anc": x["anciennete"], "du": x["du"], "au": x["au"],
-            "nb": nb, "ne": ne, "part": pct(ne, nb), "sol": pct(int((e & sol).sum()), int(sb.sum())), "nsol": int(sb.sum()),
-            "deleg": pct(int((D[i] & e).sum()), ne), "abst": pct(int((V[i] == 4).sum()), ne), "pour": pct(int((V[i] == 2).sum()), ne),
-            "loy": pct(int(follow[i].sum() - diss[i].sum()), int(follow[i].sum())) if follow[i].sum() >= 50 else None, "ndiss": int(diss[i].sum()),
-            "gagne": pct(int(gagne[i].sum()), int(((V[i] == 2) | (V[i] == 3)).sum())),
-            "jours": pct(int(act_day[i].sum()), int(seat_day[i].sum())), "nj": int(seat_day[i].sum()),
-            "com": pct(c["p"], nc), "comexc": pct(c["e"], nc), "nc": nc, "fix": fx[i],
-            "mots": dd["mots"], "min": round(dd["sec"] / 60), "prises": dd["prises"], "inter": dd["inter"], "subies": dd["subies"], "appl": dd["appl"],
-            "applx": sum(dd["appl_autres"].values()), "rires": dd["rires"], "excl": dd["excl"], "rappels": dd["rappels"], "long": dd["long"][0],
-            "host": round(lex["hostile"] / k1000, 2) if k1000 >= 3 else None, "court": round(lex["courtois"] / k1000, 2) if k1000 >= 3 else None,
-            "alarm": round(lex["alarmiste"] / k1000, 2) if k1000 >= 3 else None,
-            "amd": a["n"], "amdok": a["adopte"], "amdtx": pct(a["adopte"], a["adopte"] + a["rejete"]) if a["adopte"] + a["rejete"] >= 10 else None,
-            "nonsout": a["nonsoutenu"], "irrec": a["irrecevable"], "cosign": a["cosign"], "qe": q["qe"], "qag": q["qag"], "qosd": q["qosd"],
-            "ppl": prop_a[u], "pplc": prop_c[u], "promu": promu[u], "contra": len(contra[u]), "absown": abs_own[u], "own": own_total[u],
-            "parts": h["total_parts"] if h else None, "nparts": len(h["parts"]) if h else None,
-            "rev": (h["rev"].get(str(today.year - 1)) or h["rev"].get(str(today.year - 2)) or 0) if h else None, "hat": bool(h), "ncote": len(h["cote"]) if h else None,
-            "x": None if np.isnan(XY[i, 0]) else round(float(XY[i, 0]), 3), "y": None if np.isnan(XY[i, 1]) else round(float(XY[i, 1]), 3),
-            "role": role(x), "ngr": len({g["g"] for g in x["groupes"] if g["g"] != "NI"}), "place": x["place"],
-        })
+        rows.append(
+            {
+                "id": u,
+                "i": i,
+                "n": x["n"],
+                "nom": x["nom"],
+                "civ": x["civ"],
+                "g": x["g"],
+                "actif": x["actif"],
+                "dep": x["dep"],
+                "ndep": x["ndep"],
+                "circo": x["circo"],
+                "region": x["region"],
+                "age": x["age"],
+                "csp": x["csp"],
+                "prof": x["prof"],
+                "legs": len(x["legs"]),
+                "anc": x["anciennete"],
+                "du": x["du"],
+                "au": x["au"],
+                "nb": nb,
+                "ne": ne,
+                "part": pct(ne, nb),
+                "sol": pct(int((e & sol).sum()), int(sb.sum())),
+                "nsol": int(sb.sum()),
+                "deleg": pct(int((D[i] & e).sum()), ne),
+                "abst": pct(int((V[i] == 4).sum()), ne),
+                "pour": pct(int((V[i] == 2).sum()), ne),
+                "loy": pct(int(follow[i].sum() - diss[i].sum()), int(follow[i].sum()))
+                if follow[i].sum() >= 50
+                else None,
+                "ndiss": int(diss[i].sum()),
+                "gagne": pct(int(gagne[i].sum()), int(((V[i] == 2) | (V[i] == 3)).sum())),
+                "jours": pct(int(act_day[i].sum()), int(seat_day[i].sum())),
+                "nj": int(seat_day[i].sum()),
+                "com": pct(c["p"], nc),
+                "comexc": pct(c["e"], nc),
+                "nc": nc,
+                "fix": fx[i],
+                "mots": dd["mots"],
+                "min": round(dd["sec"] / 60),
+                "prises": dd["prises"],
+                "inter": dd["inter"],
+                "subies": dd["subies"],
+                "appl": dd["appl"],
+                "applx": sum(dd["appl_autres"].values()),
+                "rires": dd["rires"],
+                "excl": dd["excl"],
+                "rappels": dd["rappels"],
+                "long": dd["long"][0],
+                "host": round(lex["hostile"] / k1000, 2) if k1000 >= 3 else None,
+                "court": round(lex["courtois"] / k1000, 2) if k1000 >= 3 else None,
+                "alarm": round(lex["alarmiste"] / k1000, 2) if k1000 >= 3 else None,
+                "amd": a["n"],
+                "amdok": a["adopte"],
+                "amdtx": pct(a["adopte"], a["adopte"] + a["rejete"]) if a["adopte"] + a["rejete"] >= 10 else None,
+                "nonsout": a["nonsoutenu"],
+                "irrec": a["irrecevable"],
+                "cosign": a["cosign"],
+                "qe": q["qe"],
+                "qag": q["qag"],
+                "qosd": q["qosd"],
+                "ppl": prop_a[u],
+                "pplc": prop_c[u],
+                "promu": promu[u],
+                "contra": len(contra[u]),
+                "absown": abs_own[u],
+                "own": own_total[u],
+                "parts": h["total_parts"] if h else None,
+                "nparts": len(h["parts"]) if h else None,
+                "rev": (h["rev"].get(str(today.year - 1)) or h["rev"].get(str(today.year - 2)) or 0) if h else None,
+                "hat": bool(h),
+                "ncote": len(h["cote"]) if h else None,
+                "x": None if np.isnan(XY[i, 0]) else round(float(XY[i, 0]), 3),
+                "y": None if np.isnan(XY[i, 1]) else round(float(XY[i, 1]), 3),
+                "role": role(x),
+                "ngr": len({g["g"] for g in x["groupes"] if g["g"] != "NI"}),
+                "place": x["place"],
+            }
+        )
     R = {r["id"]: r for r in rows}
     write("deputes.json", {"cols": list(rows[0]), "rows": [list(r.values()) for r in rows]})
     log("table des députés")
@@ -304,7 +382,11 @@ def main():
     for t, _ in THEMES:
         if (th == t).sum() >= 60:
             accords[t] = accord(th == t)
-    amois = {m: [[c[0] for c in l] for l in accord(mcol == k)] for k, m in enumerate(months) if (mcol == k).sum() >= 25}
+    amois = {
+        m: [[c[0] for c in ligne] for ligne in accord(mcol == k)]
+        for k, m in enumerate(months)
+        if (mcol == k).sum() >= 25
+    }
     gstat = []
     dem_n, dem_abs = Counter(), defaultdict(list)
     for j, s in enumerate(S):
@@ -321,34 +403,112 @@ def main():
         absn = C[g, :, 1]
         lost_for = (P[g] == 2) & ~ok & (p_ + absn > c_) & (kk != "censure") & (kk != "ensemble")
         lost_con = (P[g] == 3) & ok & (c_ + absn >= p_) & (kk != "censure") & (kk != "ensemble")
-        rate[g] = np.nonzero(lost_for | lost_con)[0]
+        rate[g] = np.nonzero(lost_for | lost_con)[0].tolist()
     apar = {"appl": DB["applaud"], "excl": DB["exclam"], "inter": DB["inter_g"]}
     tot_words = sum(DB["gwords"], Counter())
-    propres = {w for x in deps.values() for w in fold(x["nom"]).split() + fold(x["prenom"]).split()} | {fold(noms[u]).split()[-1] for u in noms} | {
-        "gdr", "lfi", "ecos", "soc", "liot", "dem", "epr", "hor", "udr", "nfp", "rassemblement", "national", "horizons", "independants", "socialistes", "socialiste", "apparentes", "democrates", "democrate",
-        "republicaine", "republicain", "ecologiste", "ecologistes", "ensemble", "republique", "insoumise", "insoumis", "droites", "liot", "votera", "social", "communistes", "jean", "luc", "examine", "titre", "personnel"}
+    propres = (
+        {w for x in deps.values() for w in fold(x["nom"]).split() + fold(x["prenom"]).split()}
+        | {fold(noms[u]).split()[-1] for u in noms}
+        | {
+            "gdr",
+            "lfi",
+            "ecos",
+            "soc",
+            "liot",
+            "dem",
+            "epr",
+            "hor",
+            "udr",
+            "nfp",
+            "rassemblement",
+            "national",
+            "horizons",
+            "independants",
+            "socialistes",
+            "socialiste",
+            "apparentes",
+            "democrates",
+            "democrate",
+            "republicaine",
+            "republicain",
+            "ecologiste",
+            "ecologistes",
+            "ensemble",
+            "republique",
+            "insoumise",
+            "insoumis",
+            "droites",
+            "votera",
+            "social",
+            "communistes",
+            "jean",
+            "luc",
+            "examine",
+            "titre",
+            "personnel",
+        }
+    )
     for g in range(ng):
         gi = [r for r in rows if r["g"] == GROUPES[g][0] and r["actif"]]
         e = C[g, :, 2:5].sum(1)
         coh = np.where(e >= 3, C[g, :, 2:5].max(1) / np.maximum(e, 1), np.nan)
-        cm = [None if (mcol == k).sum() < 25 or np.isnan(coh[mcol == k]).all() else round(100 * float(np.nanmean(coh[mcol == k])), 1) for k in range(len(months))]
+        cm = [
+            None
+            if (mcol == k).sum() < 25 or np.isnan(coh[mcol == k]).all()
+            else round(100 * float(np.nanmean(coh[mcol == k])), 1)
+            for k in range(len(months))
+        ]
         tot = C[g, :, 1:5].sum(1)
         pm = [pct(int(e[mcol == k].sum()), int(tot[mcol == k].sum())) for k in range(len(months))]
-        med = lambda k: round(float(np.median([r[k] for r in gi if r[k] is not None])), 1) if any(r[k] is not None for r in gi) else None  # noqa: E731
         gm = max(1, DB["gmot"][g])
-        gd = {"g": GROUPES[g][0], "n": GROUPES[g][1], "c": GROUPES[g][2], "membres": len(gi), "femmes": pct(sum(r["civ"] == "Mme" for r in gi), len(gi)), "age": med("age"), "anc": med("anc"),
-              "part": pct(int(e.sum()), int(tot.sum())), "partsol": pct(int(e[sol].sum()), int(tot[sol].sum())), "jours": med("jours"), "com": med("com"),
-              "coh": round(100 * float(np.nanmean(coh)), 1), "cohm": cm, "partm": pm, "deleg": pct(int(((G == g) & D & expr).sum()), int(((G == g) & expr).sum())),
-              "abst": pct(int(((G == g) & (V == 4)).sum()), int(((G == g) & expr).sum())),
-              "gagne": pct(int((((P[g] == 2) & ok) | ((P[g] == 3) & ~ok)).sum()), int(((P[g] == 2) | (P[g] == 3)).sum())),
-              "sorts": g_sort[g].tolist(), "demn": dem_n[GROUPES[g][0]], "dempart": round(100 * float(np.mean(dem_abs[GROUPES[g][0]])), 1) if dem_abs[GROUPES[g][0]] else None,
-              "rate": len(rate[g]), "rateex": [S[j]["n"] for j in rate[g] if S[j]["k"] in ("article", "motion", "amendement")][-8:],
-              "mots": int(DB["gmot"][g]), "lex": {k: round(1000 * v / gm, 2) for k, v in DB["glex"][g].items()},
-              "voc": [[DB["disp"][w], c] for w, c in debats.distinctive(DB["gwords"][g], tot_words - DB["gwords"][g], 60, 40) if w not in propres][:18],
-              "patri": med("parts"), "nhat": sum(1 for r in gi if r["hat"]), "actionnaires": sum(1 for r in gi if (r["nparts"] or 0) > 0)}
+        gd = {
+            "g": GROUPES[g][0],
+            "n": GROUPES[g][1],
+            "c": GROUPES[g][2],
+            "membres": len(gi),
+            "femmes": pct(sum(r["civ"] == "Mme" for r in gi), len(gi)),
+            "age": mediane(gi, "age"),
+            "anc": mediane(gi, "anc"),
+            "part": pct(int(e.sum()), int(tot.sum())),
+            "partsol": pct(int(e[sol].sum()), int(tot[sol].sum())),
+            "jours": mediane(gi, "jours"),
+            "com": mediane(gi, "com"),
+            "coh": round(100 * float(np.nanmean(coh)), 1),
+            "cohm": cm,
+            "partm": pm,
+            "deleg": pct(int(((G == g) & D & expr).sum()), int(((G == g) & expr).sum())),
+            "abst": pct(int(((G == g) & (V == 4)).sum()), int(((G == g) & expr).sum())),
+            "gagne": pct(int((((P[g] == 2) & ok) | ((P[g] == 3) & ~ok)).sum()), int(((P[g] == 2) | (P[g] == 3)).sum())),
+            "sorts": g_sort[g].tolist(),
+            "demn": dem_n[GROUPES[g][0]],
+            "dempart": round(100 * float(np.mean(dem_abs[GROUPES[g][0]])), 1) if dem_abs[GROUPES[g][0]] else None,
+            "rate": len(rate[g]),
+            "rateex": [S[j]["n"] for j in rate[g] if S[j]["k"] in ("article", "motion", "amendement")][-8:],
+            "mots": int(DB["gmot"][g]),
+            "lex": {k: round(1000 * v / gm, 2) for k, v in DB["glex"][g].items()},
+            "voc": [
+                [DB["disp"][w], c]
+                for w, c in debats.distinctive(DB["gwords"][g], tot_words - DB["gwords"][g], 60, 40)
+                if w not in propres
+            ][:18],
+            "patri": mediane(gi, "parts"),
+            "nhat": sum(1 for r in gi if r["hat"]),
+            "actionnaires": sum(1 for r in gi if (r["nparts"] or 0) > 0),
+        }
         gstat.append(gd)
-    write("groupes.json", {"groupes": gstat, "mois": months, "accords": accords, "accordsMois": amois,
-                           "appl": apar["appl"].tolist(), "excl": apar["excl"].tolist(), "inter": apar["inter"].tolist(), "sorts": amendements.SORTS})
+    write(
+        "groupes.json",
+        {
+            "groupes": gstat,
+            "mois": months,
+            "accords": accords,
+            "accordsMois": amois,
+            "appl": apar["appl"].tolist(),
+            "excl": apar["excl"].tolist(),
+            "inter": apar["inter"].tolist(),
+            "sorts": amendements.SORTS,
+        },
+    )
     log("groupes")
 
     # ---------- paires de députés : jumeaux de vote, copinages transpartisans
@@ -377,7 +537,14 @@ def main():
 
     def pair(i, j, **k):
         s = SIM[i, j]
-        return {"a": ids[i], "b": ids[j], "co": int(CX[i, j] if gcur[i] != gcur[j] else CO[i, j]), "sim": None if np.isnan(s) else round(100 * float(s), 1), "nc": int(common[i, j]), **k}
+        return {
+            "a": ids[i],
+            "b": ids[j],
+            "co": int(CX[i, j] if gcur[i] != gcur[j] else CO[i, j]),
+            "sim": None if np.isnan(s) else round(100 * float(s), 1),
+            "nc": int(common[i, j]),
+            **k,
+        }
 
     vol = sorted(((float(CX[i, j]), i, j) for _, i, j in pairs), reverse=True)
     surprise = []
@@ -395,7 +562,7 @@ def main():
             if common[i, j] >= 1500 and gcur[i] == gcur[j] and gcur[i] != NI and stable[i] and stable[j]:
                 jumeaux.append((float(SIM[i, j]), int(common[i, j]), i, j))
     jumeaux.sort(reverse=True)
-    brouille = sorted((z for z in jumeaux if z[1] >= 800))[:40]
+    brouille = sorted(z for z in jumeaux if z[1] >= 800)[:40]
 
     def uniq(it, k, cap=2):
         seen, out = Counter(), []
@@ -409,26 +576,58 @@ def main():
         return out
 
     edges = {}
-    for z, i, j in uniq(pairs, 170, 6) + uniq(vol, 120, 6):
+    for _, i, j in uniq(pairs, 170, 6) + uniq(vol, 120, 6):
         edges[i, j] = 1
-    write("reseau.json", {
-        "liens": [[ids[i], ids[j], int(CX[i, j])] for i, j in edges],
-        "copains": [pair(i, j, lift=round(z[0], 1)) for z, i, j in uniq(pairs, 40, 3)],
-        "volume": [pair(i, j) for z, i, j in uniq(vol, 40, 3)],
-        "surprise": [pair(i, j, plus=round(100 * z[0], 1), att=round(100 * float(exp_g[gcur[i], gcur[j]]), 1)) for z, i, j in uniq(surprise, 40, 2)],
-        "jumeaux": [pair(i, j) for z, i, j in uniq(jumeaux, 25, 1)], "brouilles": [pair(i, j) for z, i, j in uniq(brouille, 25, 2)],
-        "cog": cog.tolist(),
-        "duels": [[a, b, c] for (a, b), c in DB["inter_pair"].most_common(400) if R[a]["g"] != R[b]["g"]][:40],
-    })
+    write(
+        "reseau.json",
+        {
+            "liens": [[ids[i], ids[j], int(CX[i, j])] for i, j in edges],
+            "copains": [pair(i, j, lift=round(z[0], 1)) for z, i, j in uniq(pairs, 40, 3)],
+            "volume": [pair(i, j) for z, i, j in uniq(vol, 40, 3)],
+            "surprise": [
+                pair(i, j, plus=round(100 * z[0], 1), att=round(100 * float(exp_g[gcur[i], gcur[j]]), 1))
+                for z, i, j in uniq(surprise, 40, 2)
+            ],
+            "jumeaux": [pair(i, j) for z, i, j in uniq(jumeaux, 25, 1)],
+            "brouilles": [pair(i, j) for z, i, j in uniq(brouille, 25, 2)],
+            "cog": cog.tolist(),
+            "duels": [[a, b, c] for (a, b), c in DB["inter_pair"].most_common(400) if R[a]["g"] != R[b]["g"]][:40],
+        },
+    )
     log("réseau")
 
     # ---------- scrutins
     pos = ["".join(str(int(P[g, j])) for g in range(ng)) for j in range(M)]
-    write("scrutins.json", {
-        "textes": (tx := sorted({s["texte"] for s in S})), "themes": (tl := [t for t, _ in THEMES] + ["Autres"]), "kinds": (kl := ["amendement", "sous-amendement", "article", "ensemble", "motion", "censure", "autre"]),
-        "rows": [[s["n"], s["d"], court(s), kl.index(s["k"]), txi[s["texte"]], tl.index(s["th"]), s["p"], s["c"], s["a"], int(s["ok"]), pos[j], s["ty"],
-                  s["aut"] or "", s.get("ad", -1), "".join(s["dem"][:1]) if s["dem"] else "", s.get("am", "")]
-                 for txi in [{t: k for k, t in enumerate(tx)}] for j, s in enumerate(S)]})
+    write(
+        "scrutins.json",
+        {
+            "textes": (tx := sorted({s["texte"] for s in S})),
+            "themes": (tl := [t for t, _ in THEMES] + ["Autres"]),
+            "kinds": (kl := ["amendement", "sous-amendement", "article", "ensemble", "motion", "censure", "autre"]),
+            "rows": [
+                [
+                    s["n"],
+                    s["d"],
+                    court(s),
+                    kl.index(s["k"]),
+                    txi[s["texte"]],
+                    tl.index(s["th"]),
+                    s["p"],
+                    s["c"],
+                    s["a"],
+                    int(s["ok"]),
+                    pos[j],
+                    s["ty"],
+                    s["aut"] or "",
+                    s.get("ad", -1),
+                    "".join(s["dem"][:1]) if s["dem"] else "",
+                    s.get("am", ""),
+                ]
+                for txi in [{t: k for k, t in enumerate(tx)}]
+                for j, s in enumerate(S)
+            ],
+        },
+    )
     for k in range(0, M, 100):
         write(f"votes/{k // 100}.json", {str(S[j]["n"]): "".join(map(str, V[:, j])) for j in range(k, min(k + 100, M))})
     write("votes/groupes.json", {"ids": ids, "g": [deps[u]["g"] for u in ids]})
@@ -454,11 +653,19 @@ def main():
         s = SIM[i].copy()
         s[~actif] = np.nan
         same = gcur == gcur[i]
-        near = lambda mask, rev, k: [[ids[j], round(100 * float(s[j]), 1), int(common[i, j])] for j in sorted(np.nonzero(mask & ~np.isnan(s))[0], key=lambda j: -s[j] if rev else s[j])[:k]]  # noqa: E731
+        dispo = ~np.isnan(s)
+
+        def near(mask, rev, k, s=s, dispo=dispo, i=i):
+            ordre = sorted(np.nonzero(mask & dispo)[0], key=lambda j: -s[j] if rev else s[j])
+            return [[ids[j], round(100 * float(s[j]), 1), int(common[i, j])] for j in ordre[:k]]
+
         cox = CX[i].copy()
         cox[~actif] = 0
         cross = [[ids[j], int(cox[j])] for j in np.argsort(-np.where(same, 0, cox))[:6] if cox[j] >= 5 and not same[j]]
-        bym = [[pct(int(expr[i, mcol == k].sum()), int(base[i, mcol == k].sum())), int(base[i, mcol == k].sum())] for k in range(len(months))]
+        bym = [
+            [pct(int(expr[i, mcol == k].sum()), int(base[i, mcol == k].sum())), int(base[i, mcol == k].sum())]
+            for k in range(len(months))
+        ]
         dj_ = np.nonzero(diss[i])[0]
         dimp = sorted(dj_, key=lambda j: (-(S[j]["ty"] == "SPS") - (S[j]["k"] == "ensemble"), -j))[:12]
         byth = []
@@ -466,27 +673,78 @@ def main():
             m = th == t
             nn = int(expr[i, m].sum())
             if nn >= 15:
-                byth.append([t, pct(nn, int(base[i, m].sum())), pct(int((V[i, m] == 2).sum()), nn), pct(int((follow[i, m] & ~diss[i, m]).sum()), int(follow[i, m].sum()))])
-        voc = [DB["disp"][w] for w, c in debats.distinctive(dd["words"], allw, 40, 6, total=True) if w not in propres][:16] if dd["mots"] > 2500 else []
+                byth.append(
+                    [
+                        t,
+                        pct(nn, int(base[i, m].sum())),
+                        pct(int((V[i, m] == 2).sum()), nn),
+                        pct(int((follow[i, m] & ~diss[i, m]).sum()), int(follow[i, m].sum())),
+                    ]
+                )
+        voc = (
+            [DB["disp"][w] for w, c in debats.distinctive(dd["words"], allw, 40, 6, total=True) if w not in propres][
+                :16
+            ]
+            if dd["mots"] > 2500
+            else []
+        )
         st = []
         for k in ((fold(x["nom"]), fold(x["prenom"])),):
-            st = [[z["type_document"], z["statut_publication"], z["date_depot"]] for z in st_hatvp.get(("depute", *k), [])]
-        write(f"depute/{u}.json", {
-            "groupes": x["groupes"], "commissions": x["commissions"], "fonctions": x["fonctions"], "amities": x["amities"], "gouv": x["gouv"], "organismes": x["organismes"],
-            "legs": x["legs"], "cause": x["cause_fin"], "hatvp_url": x["hatvp_url"] or (st_url(st_hatvp, x)), "ne": x["ne"], "periods": x["periods"],
-            "mois": bym, "jours": "".join("0" if not seat_day[i, k] else "2" if act_day[i, k] else "1" for k in range(len(udays))),
-            "votes": "".join(map(str, V[i])), "deleg": int((D[i] & expr[i]).sum()),
-            "themes": byth, "rangs": ranks[u],
-            "diss": [[S[j]["n"], int(V[i, j]), int(line[i, j])] for j in dimp], "fix": sorted(fixd[i], reverse=True)[:12],
-            "contra": sorted(contra[u], reverse=True)[:12], "proches": near(same, True, 4), "loin": near(same, False, 3), "ailleurs": near(~same & (gcur != NI), True, 5), "opposes": near(~same, False, 3), "cosign": cross,
-            "am": {k: A[u][k] for k in amendements.SORTS}, "sources": dep_src[u].most_common(8),
-            "ppl": [[p["t"], p["d"], (dos.get(p["dos"]) or {}).get("url"), bool((dos.get(p["dos"]) or {}).get("promu"))] for p in sorted(prop_l[u], key=lambda p: p["d"] or "", reverse=True)[:12]],
-            "q": sorted(q_list[u], key=lambda z: z[2], reverse=True)[:12], "qth": q_th[u].most_common(8), "qcop": copq[u],
-            "voc": voc, "tics": dd["tics"].most_common(5), "bancs": [z for z in dd["mots_inter"].most_common(6) if z[1] > 1], "long": dd["long"],
-            "applx": dd["appl_autres"].most_common(6), "lex": {k: dd["lex"][k] for k in debats.LEX},
-            "coupe": coupe[u][:4], "coupepar": coupepar[u][:4],
-            "hatvp": pub(h) if h else None, "hstat": st, "deports": deports.get(u, []),
-        })
+            st = [
+                [z["type_document"], z["statut_publication"], z["date_depot"]] for z in st_hatvp.get(("depute", *k), [])
+            ]
+        write(
+            f"depute/{u}.json",
+            {
+                "groupes": x["groupes"],
+                "commissions": x["commissions"],
+                "fonctions": x["fonctions"],
+                "amities": x["amities"],
+                "gouv": x["gouv"],
+                "organismes": x["organismes"],
+                "legs": x["legs"],
+                "cause": x["cause_fin"],
+                "hatvp_url": x["hatvp_url"] or (st_url(st_hatvp, x)),
+                "ne": x["ne"],
+                "periods": x["periods"],
+                "mois": bym,
+                "jours": "".join(
+                    "0" if not seat_day[i, k] else "2" if act_day[i, k] else "1" for k in range(len(udays))
+                ),
+                "votes": "".join(map(str, V[i])),
+                "deleg": int((D[i] & expr[i]).sum()),
+                "themes": byth,
+                "rangs": ranks[u],
+                "diss": [[S[j]["n"], int(V[i, j]), int(line[i, j])] for j in dimp],
+                "fix": sorted(fixd[i], reverse=True)[:12],
+                "contra": sorted(contra[u], reverse=True)[:12],
+                "proches": near(same, True, 4),
+                "loin": near(same, False, 3),
+                "ailleurs": near(~same & (gcur != NI), True, 5),
+                "opposes": near(~same, False, 3),
+                "cosign": cross,
+                "am": {k: A[u][k] for k in amendements.SORTS},
+                "sources": dep_src[u].most_common(8),
+                "ppl": [
+                    [p["t"], p["d"], (dos.get(p["dos"]) or {}).get("url"), bool((dos.get(p["dos"]) or {}).get("promu"))]
+                    for p in sorted(prop_l[u], key=lambda p: p["d"] or "", reverse=True)[:12]
+                ],
+                "q": sorted(q_list[u], key=lambda z: z[2], reverse=True)[:12],
+                "qth": q_th[u].most_common(8),
+                "qcop": copq[u],
+                "voc": voc,
+                "tics": dd["tics"].most_common(5),
+                "bancs": [z for z in dd["mots_inter"].most_common(6) if z[1] > 1],
+                "long": dd["long"],
+                "applx": dd["appl_autres"].most_common(6),
+                "lex": {k: dd["lex"][k] for k in debats.LEX},
+                "coupe": coupe[u][:4],
+                "coupepar": coupepar[u][:4],
+                "hatvp": pub(h) if h else None,
+                "hstat": st,
+                "deports": deports.get(u, []),
+            },
+        )
     log("fiches")
 
     # ---------- débats
@@ -495,13 +753,30 @@ def main():
     mois_mots = {}
     for m in mlist:
         rest = tot_words - DB["mwords"][m]
-        mois_mots[m] = [[DB["disp"][w], c] for w, c in debats.distinctive(DB["mwords"][m], rest, 30, 25) if w not in propres][:8]
+        mois_mots[m] = [
+            [DB["disp"][w], c] for w, c in debats.distinctive(DB["mwords"][m], rest, 30, 25) if w not in propres
+        ][:8]
     inv = defaultdict(list)
     for u in ids:
         for w, c in dper[u]["words"].items():
             inv[w].append((c, u))
-    write("mots.json", {"mois": mlist, "totm": [DB["mlex"][m]["mots"] for m in mlist], "totg": DB["gmot"].tolist(),
-                        "mots": [[DB["disp"][w], [DB["gwords"][g][w] for g in range(ng)], [DB["mwords"][m][w] for m in mlist], [[u, c] for c, u in sorted(inv[w], reverse=True)[:5]]] for w in wl]})
+    write(
+        "mots.json",
+        {
+            "mois": mlist,
+            "totm": [DB["mlex"][m]["mots"] for m in mlist],
+            "totg": DB["gmot"].tolist(),
+            "mots": [
+                [
+                    DB["disp"][w],
+                    [DB["gwords"][g][w] for g in range(ng)],
+                    [DB["mwords"][m][w] for m in mlist],
+                    [[u, c] for c, u in sorted(inv[w], reverse=True)[:5]],
+                ]
+                for w in wl
+            ],
+        },
+    )
     tics = Counter()
     ticw = defaultdict(list)
     for u in ids:
@@ -512,12 +787,30 @@ def main():
     for u, day, s, uid in DB["vides"]:
         if R[u]["part"] is not None:
             vides.append([u, day, s, R[u]["part"], R[u]["jours"], uid])
-    write("debats.json", {
-        "mois": mlist, "ton": [{k: round(1000 * DB["mlex"][m][k] / DB["mlex"][m]["mots"], 2) for k in debats.LEX} for m in mlist],
-        "motsMois": mois_mots, "tics": [[t, c, [[u, n] for n, u in sorted(ticw[t], reverse=True)[:5]]] for t, c in tics.most_common()],
-        "vides": vides[::-1][:40], "seances": [[s["d"], s.get("mots", 0), s.get("inter", 0), s.get("applaudissements", 0), s.get("exclamations", 0), s.get("rires", 0), s.get("rappels", 0)] for s in DB["seances"]],
-        "perles": [[u, day, s, uid] for u, day, s, uid in DB["perles"] if u][-600:], "lex": debats.LEX,
-    })
+    write(
+        "debats.json",
+        {
+            "mois": mlist,
+            "ton": [{k: round(1000 * DB["mlex"][m][k] / DB["mlex"][m]["mots"], 2) for k in debats.LEX} for m in mlist],
+            "motsMois": mois_mots,
+            "tics": [[t, c, [[u, n] for n, u in sorted(ticw[t], reverse=True)[:5]]] for t, c in tics.most_common()],
+            "vides": vides[::-1][:40],
+            "seances": [
+                [
+                    s["d"],
+                    s.get("mots", 0),
+                    s.get("inter", 0),
+                    s.get("applaudissements", 0),
+                    s.get("exclamations", 0),
+                    s.get("rires", 0),
+                    s.get("rappels", 0),
+                ]
+                for s in DB["seances"]
+            ],
+            "perles": [[u, day, s, uid] for u, day, s, uid in DB["perles"] if u][-600:],
+            "lex": debats.LEX,
+        },
+    )
     log("vocabulaire")
 
     # ---------- amendements : influence et copier-coller
@@ -532,18 +825,69 @@ def main():
                     gcop[a, b] += 1
         if len(gs) >= 3:
             c.sort(key=lambda i: am[i][7] or "")
-            cop.append({"n": len(c), "a": len(auts), "g": gs.most_common(), "d": am[c[0]][7], "dos": (dos.get(am[c[0]][1]) or {}).get("t"), "e": am[c[0]][12], "src": next((am[i][11] for i in c if am[i][11]), None),
-                        "ex": [[am[i][5], am[i][0], am[i][9]] for i in c[:12]], "ok": sum(am[i][9] == "adopte" for i in c)})
+            cop.append(
+                {
+                    "n": len(c),
+                    "a": len(auts),
+                    "g": gs.most_common(),
+                    "d": am[c[0]][7],
+                    "dos": (dos.get(am[c[0]][1]) or {}).get("t"),
+                    "e": am[c[0]][12],
+                    "src": next((am[i][11] for i in c if am[i][11]), None),
+                    "ex": [[am[i][5], am[i][0], am[i][9]] for i in c[:12]],
+                    "ok": sum(am[i][9] == "adopte" for i in c),
+                }
+            )
     cop.sort(key=lambda z: (-len(z["g"]), -z["a"]))
-    write("influence.json", {
-        "sources": [{"n": k, "c": c, "g": src_g[k].most_common(), "nd": len(src_dep[k]), "ex": src_ex[k]} for k, c in src_n.most_common(160) if len(src_dep[k]) >= 3],
-        "nsrc": sum(src_n.values()), "copies": cop[:80], "ncop": len(cl), "ncop3": len(cop), "gcop": [[a, b, c] for (a, b), c in gcop.most_common()],
-        "questions": [{"n": len(c), "a": len({z[0] for z in c}), "g": Counter(z[5] for z in {(z[0], z[5]): z for z in c}.values()).most_common(), "t": c[0][3], "m": c[0][4], "d": [c[0][2], c[-1][2]], "ex": [[z[0], z[1]] for z in c[:30]]} for c in q_copies[:60]],
-        "nq": len(q_copies), "irr": irr.most_common(8), "nam": len(am), "sorts": Counter(r[9] for r in am), "mois": sorted(mois_am.items()),
-    })
+    write(
+        "influence.json",
+        {
+            "sources": [
+                {"n": k, "c": c, "g": src_g[k].most_common(), "nd": len(src_dep[k]), "ex": src_ex[k]}
+                for k, c in src_n.most_common(160)
+                if len(src_dep[k]) >= 3
+            ],
+            "nsrc": sum(src_n.values()),
+            "copies": cop[:80],
+            "ncop": len(cl),
+            "ncop3": len(cop),
+            "gcop": [[a, b, c] for (a, b), c in gcop.most_common()],
+            "questions": [
+                {
+                    "n": len(c),
+                    "a": len({z[0] for z in c}),
+                    "g": Counter(z[5] for z in {(z[0], z[5]): z for z in c}.values()).most_common(),
+                    "t": c[0][3],
+                    "m": c[0][4],
+                    "d": [c[0][2], c[-1][2]],
+                    "ex": [[z[0], z[1]] for z in c[:30]],
+                }
+                for c in q_copies[:60]
+            ],
+            "nq": len(q_copies),
+            "irr": irr.most_common(8),
+            "nam": len(am),
+            "sorts": Counter(r[9] for r in am),
+            "mois": sorted(mois_am.items()),
+        },
+    )
     log("copies", len(cl), len(cop))
-    write("ministeres.json", [{"n": k, "q": m["n"], "rep": m["rep"], "med": int(np.median(m["delais"])) if m["delais"] else None, "tard": pct(sum(x > 61 for x in m["delais"]), len(m["delais"])),
-                               "att": len(m["attente"]), "attmax": max(m["attente"], default=None)} for k, m in sorted(minis.items(), key=lambda z: -z[1]["n"]) if m["n"] >= 25])
+    write(
+        "ministeres.json",
+        [
+            {
+                "n": k,
+                "q": m["n"],
+                "rep": m["rep"],
+                "med": int(np.median(m["delais"])) if m["delais"] else None,
+                "tard": pct(sum(x > 61 for x in m["delais"]), len(m["delais"])),
+                "att": len(m["attente"]),
+                "attmax": max(m["attente"], default=None),
+            }
+            for k, m in sorted(minis.items(), key=lambda z: -z[1]["n"])
+            if m["n"] >= 25
+        ],
+    )
     write("commissions.json", [[k, *v] for k, v in sorted(com_org.items(), key=lambda z: -z[1][3]) if v[3] >= 5])
 
     # ---------- textes
@@ -556,8 +900,25 @@ def main():
         a = am_dos.get(k, {})
         if a.get("n", 0) >= 5 or sd.get(k):
             fin = [s for s in S if s["dos"] == k and s["k"] == "ensemble"]
-            tx_.append([k, x["t"], x["url"], x["proc"], x["th"], x["du"], x["au"], x["promu"], a.get("n", 0), a.get("adopte", 0), a.get("rejete", 0), len(sd.get(k, [])), x["ini"][0] if x["ini"] and x["ini"][0] in deps else None,
-                        [[g, a.get("g:" + g, 0)] for g, *_ in GROUPES if a.get("g:" + g)], fin[-1]["n"] if fin else None])
+            tx_.append(
+                [
+                    k,
+                    x["t"],
+                    x["url"],
+                    x["proc"],
+                    x["th"],
+                    x["du"],
+                    x["au"],
+                    x["promu"],
+                    a.get("n", 0),
+                    a.get("adopte", 0),
+                    a.get("rejete", 0),
+                    len(sd.get(k, [])),
+                    x["ini"][0] if x["ini"] and x["ini"][0] in deps else None,
+                    [[g, a.get("g:" + g, 0)] for g, *_ in GROUPES if a.get("g:" + g)],
+                    fin[-1]["n"] if fin else None,
+                ]
+            )
     tx_.sort(key=lambda z: -z[8])
     write("textes.json", tx_)
 
@@ -596,28 +957,84 @@ def main():
     tir = {}
     for name, mask in (("ensemble", sol), ("courant", ~sol)):
         js = [j for j in last if mask[j]][-300:]
-        tir[name] = [[[int(C[g, j, 1:5].sum() and round(100 * C[g, j, 2:5].sum() / C[g, j, 1:5].sum())), int(C[g, j, 2:5].max() / max(1, C[g, j, 2:5].sum()) * 100)] for g in range(ng)] for j in js]
+        tir[name] = [
+            [
+                [
+                    int(C[g, j, 1:5].sum() and round(100 * C[g, j, 2:5].sum() / C[g, j, 1:5].sum())),
+                    int(C[g, j, 2:5].max() / max(1, C[g, j, 2:5].sum()) * 100),
+                ]
+                for g in range(ng)
+            ]
+            for j in js
+        ]
     proj["tirages"] = tir
     proj["sieges"] = [int((actif & (gcur == g)).sum()) for g in range(ng)]
     write("projections.json", proj)
     log("projections", proj["global"])
 
     # ---------- méta
-    now = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    now = datetime.now(UTC).isoformat(timespec="minutes")
     serre = sum(1 for s in S if s["k"] != "censure" and abs(s["p"] - s["c"]) <= 3)
     a_, b_ = GCODE["LFI"], GCODE["RN"]
     m_ = (P[a_] > 0) & (P[b_] > 0)
-    write("meta.json", {
-        "maj": now, "dernier": S[-1]["d"], "legislature": 17, "groupes": [[g, n, c, int((actif & (gcur == k)).sum())] for k, (g, n, c) in enumerate(GROUPES)],
-        "scrutins": M, "deputes": int(actif.sum()), "vus": N, "amendements": len(am), "seances": len(DB["seances"]), "mots": int(DB["gmot"].sum()), "questions": sum(rub.values()),
-        "votes": int(expr.sum()), "part": pct(int(expr.sum()), int(base.sum())), "partsol": pct(int((expr & sol).sum()), int((base & sol).sum())), "deleg": pct(int((D & expr).sum()), int(expr.sum())), "fix": len(fix),
-        "serres": serre, "adoptes": int(ok.sum()), "jours": udays, "mois": months, "scrMois": np.bincount(mcol, minlength=len(months)).tolist(),
-        "partMois": [pct(int(expr[:, mcol == k].sum()), int(base[:, mcol == k].sum())) for k in range(len(months))],
-        "pca": [round(100 * float(v), 1) for v in var], "lfirn": pct(int((P[a_, m_] == P[b_, m_]).sum()), int(m_.sum())),
-        "contra": sum(len(v) for v in contra.values()), "interj": sum(s.get("inter", 0) for s in DB["seances"]), "ndeclar": len(parl),
-        "med": {k: round(float(np.median([r[k] for r in rows if r["actif"] and r[k] is not None])), 1) for k in ("part", "sol", "jours", "com", "loy", "abst", "deleg", "mots", "inter", "amd", "qe", "host", "court", "gagne")},
-    })
+    write(
+        "meta.json",
+        {
+            "maj": now,
+            "dernier": S[-1]["d"],
+            "legislature": 17,
+            "groupes": [[g, n, c, int((actif & (gcur == k)).sum())] for k, (g, n, c) in enumerate(GROUPES)],
+            "scrutins": M,
+            "deputes": int(actif.sum()),
+            "vus": N,
+            "amendements": len(am),
+            "seances": len(DB["seances"]),
+            "mots": int(DB["gmot"].sum()),
+            "questions": sum(rub.values()),
+            "votes": int(expr.sum()),
+            "part": pct(int(expr.sum()), int(base.sum())),
+            "partsol": pct(int((expr & sol).sum()), int((base & sol).sum())),
+            "deleg": pct(int((D & expr).sum()), int(expr.sum())),
+            "fix": len(fix),
+            "serres": serre,
+            "adoptes": int(ok.sum()),
+            "jours": udays,
+            "mois": months,
+            "scrMois": np.bincount(mcol, minlength=len(months)).tolist(),
+            "partMois": [pct(int(expr[:, mcol == k].sum()), int(base[:, mcol == k].sum())) for k in range(len(months))],
+            "pca": [round(100 * float(v), 1) for v in var],
+            "lfirn": pct(int((P[a_, m_] == P[b_, m_]).sum()), int(m_.sum())),
+            "contra": sum(len(v) for v in contra.values()),
+            "interj": sum(s.get("inter", 0) for s in DB["seances"]),
+            "ndeclar": len(parl),
+            "med": {
+                k: round(float(np.median([r[k] for r in rows if r["actif"] and r[k] is not None])), 1)
+                for k in (
+                    "part",
+                    "sol",
+                    "jours",
+                    "com",
+                    "loy",
+                    "abst",
+                    "deleg",
+                    "mots",
+                    "inter",
+                    "amd",
+                    "qe",
+                    "host",
+                    "court",
+                    "gagne",
+                )
+            },
+        },
+    )
     log("terminé")
+
+
+def mediane(lignes, k):
+    """Médiane d'un indicateur, sans les valeurs manquantes."""
+    v = [r[k] for r in lignes if r[k] is not None]
+    return round(float(np.median(v)), 1) if v else None
 
 
 def court(s):
@@ -653,18 +1070,69 @@ def st_url(st, x):
 
 
 def pub(h):
-    return {k: h[k] for k in ("depot", "decl", "pro", "conseil", "dirigeant", "parts", "mandats", "benevole", "ncollab", "ndecl", "total_parts", "rev", "cote")}
+    return {
+        k: h[k]
+        for k in (
+            "depot",
+            "decl",
+            "pro",
+            "conseil",
+            "dirigeant",
+            "parts",
+            "mandats",
+            "benevole",
+            "ncollab",
+            "ndecl",
+            "total_parts",
+            "rev",
+            "cote",
+        )
+    }
 
 
 def carte(h, uid, n, g, ch):
     top = h["parts"][0]["n"] if h["parts"] else None
     y = sorted(h["rev"])
     last = next((k for k in reversed(y) if h["rev"][k]), None)
-    return [uid, n, g, ch, h["total_parts"], len(h["parts"]), top, h["rev"].get(last, 0) if last else 0, last, len(h["mandats"]), len(h["dirigeant"]), len(h["conseil"]), len(h["benevole"]), h["ncollab"], h["depot"], len(h["cote"])]
+    return [
+        uid,
+        n,
+        g,
+        ch,
+        h["total_parts"],
+        len(h["parts"]),
+        top,
+        h["rev"].get(last, 0) if last else 0,
+        last,
+        len(h["mandats"]),
+        len(h["dirigeant"]),
+        len(h["conseil"]),
+        len(h["benevole"]),
+        h["ncollab"],
+        h["depot"],
+        len(h["cote"]),
+    ]
 
 
 def ranking(rows):
-    keys = ("part", "sol", "jours", "com", "loy", "abst", "mots", "inter", "amd", "amdtx", "qe", "host", "court", "gagne", "deleg", "fix")
+    keys = (
+        "part",
+        "sol",
+        "jours",
+        "com",
+        "loy",
+        "abst",
+        "mots",
+        "inter",
+        "amd",
+        "amdtx",
+        "qe",
+        "host",
+        "court",
+        "gagne",
+        "deleg",
+        "fix",
+    )
     out = {r["id"]: {} for r in rows}
     for k in keys:
         v = sorted((r for r in rows if r["actif"] and r[k] is not None and r["nb"] >= 500), key=lambda r: -r[k])

@@ -1,10 +1,12 @@
 """Commissions (présences pointées) et questions au gouvernement / écrites / orales."""
+
 from __future__ import annotations
 
 import re
 import zlib
 from collections import Counter, defaultdict
 from datetime import date
+from itertools import pairwise
 
 from common import L, d, fold, gcode, nil, read_json, text
 from ref import seated
@@ -14,8 +16,8 @@ def commissions(deps, organes):
     per = {u: {"p": 0, "a": 0, "e": 0} for u in deps}
     mois = defaultdict(lambda: [0, 0, 0])
     par_org = defaultdict(lambda: [0, 0, 0, 0])
-    jours = defaultdict(set)     # député → jours où il est pointé présent
-    seances, jours_seance = {}, set()
+    jours = defaultdict(set)  # député → jours où il est pointé présent
+    seances = {}
     for r in read_json("agenda.zip"):
         r = r["reunion"]
         t, etat = r["@xsi:type"], r["cycleDeVie"]["etat"]
@@ -27,7 +29,7 @@ def commissions(deps, organes):
         if etat in ("Annulé", "Supprimé"):
             continue
         parts = L(((r.get("participants") or {}).get("participantsInternes") or {}).get("participantInterne"))
-        if not parts:
+        if not parts or not day:
             continue
         o = organes.get(r.get("organeReuniRef") or "", {})
         permanent = o.get("codeType") == "COMPER"
@@ -49,7 +51,7 @@ def commissions(deps, organes):
 
 def shingles(t: str, k: int = 7):
     w = re.findall(r"[a-z0-9]+", fold(t))
-    return {zlib.crc32(" ".join(w[i:i + k]).encode()) for i in range(0, max(1, len(w) - k + 1))}
+    return {zlib.crc32(" ".join(w[i : i + k]).encode()) for i in range(0, max(1, len(w) - k + 1))}
 
 
 def clusters(docs: dict[str, set], seuil: float = 0.55, sketch: int = 24):
@@ -70,7 +72,7 @@ def clusters(docs: dict[str, set], seuil: float = 0.55, sketch: int = 24):
     for ks in idx.values():
         if 1 < len(ks) < 400:
             a = ks[0]
-            for prev, b in zip(ks, ks[1:]):
+            for prev, b in pairwise(ks):
                 for x, y in ((prev, b), (a, b)):
                     if x == y or (x, y) in seen:
                         continue
@@ -103,7 +105,13 @@ def questions(deps, today: date):
                 themes[u][rub] += 1
             tq = L((q.get("textesQuestion") or {}).get("texteQuestion"))
             dq = d(((tq[0] if tq else {}).get("infoJO") or {}).get("dateJO"))
-            obj = text(" ".join(str(x) for x in L(((q.get("indexationAN") or {}).get("analyses") or {}).get("analyse")) if isinstance(x, str)))
+            obj = text(
+                " ".join(
+                    str(x)
+                    for x in L(((q.get("indexationAN") or {}).get("analyses") or {}).get("analyse"))
+                    if isinstance(x, str)
+                )
+            )
             rep = L((q.get("textesReponse") or {}).get("texteReponse"))
             dr = d(((rep[0] if rep else {}).get("infoJO") or {}).get("dateJO"))
             if key != "qe" or not dq:
@@ -127,7 +135,14 @@ def questions(deps, today: date):
             sh = shingles(corps)
             if len(sh) > 60:
                 docs[q["uid"]] = sh
-                info[q["uid"]] = (u, int(q["identifiant"]["numero"]), dq, obj[:160], (q.get("minInt") or {}).get("abrege"), gcode((q["auteur"].get("groupe") or {}).get("abrege")))
+                info[q["uid"]] = (
+                    u,
+                    int(q["identifiant"]["numero"]),
+                    dq,
+                    obj[:160],
+                    (q.get("minInt") or {}).get("abrege"),
+                    gcode((q["auteur"].get("groupe") or {}).get("abrege")),
+                )
     copies = []
     for c in clusters(docs):
         aut = {info[k][0] for k in c}

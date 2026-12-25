@@ -4,6 +4,7 @@
 - Téléchargement par plages de 8 Mo avec reprise : le serveur de l'AN bride les gros
   fichiers (amendements, ~400 Mo) en flux continu, et se bloque en parallèle.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -37,7 +38,8 @@ SOURCES = {
 
 
 def curl(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["curl", "-sS", "-L", *args], capture_output=True, text=True)
+    # Arguments issus de SOURCES seulement, sans shell.
+    return subprocess.run(["curl", "-sS", "-L", *args], capture_output=True, text=True, check=False)  # noqa: S603, S607
 
 
 def head(url: str) -> dict:
@@ -71,7 +73,21 @@ def fetch(name: str, url: str, force: bool = False) -> dict:
         with part.open("ab") as out:
             while pos < info["size"]:
                 end = min(pos + CHUNK, info["size"]) - 1
-                r = curl("-f", "--http1.1", "--speed-limit", "50000", "--speed-time", "8", "-m", "45", "-r", f"{pos}-{end}", "-o", str(tmp), url)
+                r = curl(
+                    "-f",
+                    "--http1.1",
+                    "--speed-limit",
+                    "50000",
+                    "--speed-time",
+                    "8",
+                    "-m",
+                    "45",
+                    "-r",
+                    f"{pos}-{end}",
+                    "-o",
+                    str(tmp),
+                    url,
+                )
                 got = tmp.stat().st_size if tmp.exists() else 0
                 if r.returncode or got != end - pos + 1:
                     fails += 1
@@ -103,8 +119,8 @@ def main() -> None:
         for name, fut in [(n, ex.submit(fetch, n, u, a.force)) for n, u in todo.items()]:
             try:
                 r = fut.result()
-                print(f"{r['status']:>11}  {r['size']/1e6:7.1f} Mo  {name}", flush=True)
-            except Exception as e:  # noqa: BLE001 — on garde l'ancienne copie si elle existe
+                print(f"{r['status']:>11}  {r['size'] / 1e6:7.1f} Mo  {name}", flush=True)
+            except Exception as e:
                 stale = (RAW / name).exists()
                 errors += not stale
                 print(f"     ÉCHEC  {name}: {e}" + (" (copie précédente conservée)" if stale else ""), file=sys.stderr)
