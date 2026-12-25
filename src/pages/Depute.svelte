@@ -64,8 +64,8 @@
 {#if d}
 <p class="bio">{bio}</p>
 <div class="panel keys">
-  {#each keys as k}{@const m = med(k)}
-    <div use:tip={{ t: M[k].s, l: [M[k].d, `Médiane du groupe : ${M[k].f(m)}`] }}><span>{label(k, app.roast)}</span><b class="num">{M[k].f(x[k])}</b>
+  {#each keys as k}{const m = $derived(med(k))}
+    <div {@attach tip({ t: M[k].s, l: [M[k].d, `Médiane du groupe : ${M[k].f(m)}`] })}><span>{label(k, app.roast)}</span><b class="num">{M[k].f(x[k])}</b>
       <div class="gauge">{#if d.rangs[k]}<i style="left:{100 * (1 - (d.rangs[k][0] - 1) / Math.max(1, d.rangs[k][1] - 1))}%"></i>{/if}</div><small>{d.rangs[k] ? `${d.rangs[k][0]}${d.rangs[k][0] === 1 ? 'er' : 'e'} sur ${d.rangs[k][1]}` : 'Non classé'}</small></div>
   {/each}
 </div>
@@ -75,7 +75,7 @@
     <div class="panel"><header><h3>Participation aux scrutins par mois</h3></header>
       <Line x={app.meta.mois} fx={month} f={(v) => Math.round(v) + ' %'} min={0} max={100} series={[{ n: x.nom, c: 'var(--accent)', v: d.mois.map((q) => (q[1] >= 10 ? q[0] : null)) }, { n: 'Tous', c: '#8792a8', v: app.meta.partMois }]} /></div>
     <div class="panel"><header><h3>Jours de scrutin</h3><p>Rempli : au moins une trace physique (vote en personne, parole, commission). Vide : aucune trace.</p></header>
-      <div class="cal">{#each weeks as [m, js]}<div><span>{month(m)}</span><p>{#each js as j}{#if j.s !== '0'}<i class:on={j.s === '2'} title="{day(j.j)} : {j.s === '2' ? 'actif' : 'aucune trace'}"></i>{/if}{/each}</p></div>{/each}</div></div>
+      <div class="cal">{#each weeks as [m, js]}<div><span>{month(m)}</span><p>{#each js as j}{#if j.s !== '0'}<i class={{ on: j.s === '2' }} title="{day(j.j)} : {j.s === '2' ? 'actif' : 'aucune trace'}"></i>{/if}{/each}</p></div>{/each}</div></div>
   </div>
 </section>
 

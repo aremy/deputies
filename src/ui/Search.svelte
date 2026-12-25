@@ -26,7 +26,7 @@
 <dialog bind:this={dlg} onclose={close} onclick={(e) => e.target === dlg && close()} aria-label="Recherche">
   <input type="search" bind:value={q} onkeydown={key} placeholder="Un nom, un département, un texte de loi…" aria-label="Rechercher" />
   <ul>
-    {#each res as r, i}<li><a class:on={i === sel} href={r.h} onclick={close}><span>{r.t}{#if r.g}&ensp;<Gr g={r.g} />{/if}</span><small>{r.s}</small></a></li>{/each}
+    {#each res as r, i}<li><a class={{ on: i === sel }} href={r.h} onclick={close}><span>{r.t}{#if r.g}&ensp;<Gr g={r.g} />{/if}</span><small>{r.s}</small></a></li>{/each}
     {#if q.length > 1 && !res.length}<li class="no">Aucun résultat. Essayez un nom de famille ou un mot du titre d'un texte.</li>{/if}
   </ul>
 </dialog>

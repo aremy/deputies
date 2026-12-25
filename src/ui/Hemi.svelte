@@ -20,9 +20,9 @@
 <svg viewBox="-44 -22 1088 540" role="img" aria-label={label}>
   {#each mids as m}<text x={m.x} y={m.y} text-anchor="middle" class="lab">{m.g}</text>{/each}
   {#each seats as p (p.d.id)}
-    {@const f = fill(p.d)}
+    {const f = $derived(fill(p.d))}
     <a href="#/depute/{p.d.id}" tabindex="-1" aria-hidden="true">
-      <circle cx={p.x} cy={p.y} r={f.r ?? 10.2} fill={f.h ? 'transparent' : f.c} stroke={f.c} stroke-width={f.h ? 1.6 : 0} opacity={f.o ?? 1} use:tip={() => ({ t: `${p.d.n} (${p.d.g})`, l: info(p.d) })} />
+      <circle cx={p.x} cy={p.y} r={f.r ?? 10.2} fill={f.h ? 'transparent' : f.c} stroke={f.c} stroke-width={f.h ? 1.6 : 0} opacity={f.o ?? 1} {@attach tip(() => ({ t: `${p.d.n} (${p.d.g})`, l: info(p.d) }))} />
     </a>
   {/each}
 </svg>

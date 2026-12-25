@@ -52,7 +52,7 @@
       <div class="cards">{#each list as [key, dir, sfx]}
         <article class="panel"><h3><a href="#/palmares/{key}{sfx ? '/' + sfx : ''}">{title(key, sfx ?? '')}</a></h3>
           {#if app.roast}<p class="mut">{pun(key, sfx ?? '')}</p>{/if}
-          <ol>{#each rank(key, dir, 5) as x, i}<li class:first={i === 0}><Dep id={x.id} photo={i === 0} /><span class="num">{M[key].f(x[key])}</span></li>{/each}</ol></article>
+          <ol>{#each rank(key, dir, 5) as x, i}<li class={{ first: i === 0 }}><Dep id={x.id} photo={i === 0} /><span class="num">{M[key].f(x[key])}</span></li>{/each}</ol></article>
       {/each}</div></section>
   {/each}
   <p class="lead" style="font-size:.9rem;margin-top:20px">Députés en exercice ayant siégé pour au moins 1 000 scrutins. Les congés maladie et maternité ne figurent pas dans les données ouvertes : un chiffre bas peut avoir une excellente raison.</p>

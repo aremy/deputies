@@ -45,7 +45,7 @@
       <h1>Ce que font vraiment vos députés</h1>
       <p class="lead">{int(m.scrutins)} scrutins, {int(m.amendements)} amendements et {big(m.mots)} de mots prononcés depuis juillet 2024, reliés aux déclarations d'intérêts. Chaque chiffre renvoie à sa source officielle.</p>
     {/if}
-    <div class="seg" role="group" aria-label="Scrutin affiché">{#each Object.entries(names) as [k, n]}<button class:on={view === k} aria-pressed={view === k} onclick={() => (view = k)}>{n[i]}</button>{/each}</div>
+    <div class="seg" role="group" aria-label="Scrutin affiché">{#each Object.entries(names) as [k, n]}<button class={{ on: view === k }} aria-pressed={view === k} onclick={() => (view = k)}>{n[i]}</button>{/each}</div>
     {#if cur}
       <div class="res">
         <p><a href="#/scrutin/{cur.n}">{cur.t}</a></p>

@@ -8,7 +8,7 @@
 <div class="b" style="--l:{lab}">
   {#each rows as r}
     <div class="k">{#if r.g}<Gr g={r.g} link />{:else if r.h}<a href={r.h}>{r.k}</a>{:else}{r.k}{/if}</div>
-    <div class="t" use:tip={r.t}><i style="width:{Math.max(0, (100 * (r.v ?? 0)) / top) * .82}%;background:{r.c ?? 'var(--bar)'}"></i><span>{f(r.v)}</span></div>
+    <div class="t" {@attach tip(r.t)}><i style="width:{Math.max(0, (100 * (r.v ?? 0)) / top) * .82}%;background:{r.c ?? 'var(--bar)'}"></i><span>{f(r.v)}</span></div>
   {/each}
 </div>
 <style>

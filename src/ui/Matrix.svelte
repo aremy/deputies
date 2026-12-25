@@ -14,9 +14,9 @@
       {#each groups as a}
         <tr><th scope="row" style="--c:{G[a].c}"><i></i>{a}</th>
           {#each groups as b}
-            {@const x = a === b && !diag ? null : v(a, b)}
-            {@const q = x == null ? 0 : Math.max(0, Math.min(1, (x - mn) / (mx - mn || 1)))}
-            <td>{#if x != null}<button style="background:{mix(q)};color:{q > .52 ? '#fff' : '#18233f'}" use:tip={t(a, b, x)} onclick={() => onpick?.(a, b)}>{f(x)}</button>{/if}</td>
+            {const x = $derived(a === b && !diag ? null : v(a, b))}
+            {const q = $derived(x == null ? 0 : Math.max(0, Math.min(1, (x - mn) / (mx - mn || 1))))}
+            <td>{#if x != null}<button style="background:{mix(q)};color:{q > .52 ? '#fff' : '#18233f'}" {@attach tip(t(a, b, x))} onclick={() => onpick?.(a, b)}>{f(x)}</button>{/if}</td>
           {/each}
         </tr>
       {/each}

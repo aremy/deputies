@@ -34,7 +34,7 @@
   <select value={q.region ?? ''} onchange={(e) => setQuery({ region: e.target.value })} aria-label="Région"><option value="">Toutes les régions</option>{#each regions as r}<option>{r}</option>{/each}</select>
   <select value={q.sexe ?? ''} onchange={(e) => setQuery({ sexe: e.target.value })} aria-label="Femmes et hommes"><option value="">Femmes et hommes</option><option value="Mme">Femmes</option><option value="M.">Hommes</option></select>
   <label><input type="checkbox" checked={q.anciens === '1'} onchange={(e) => setQuery({ anciens: e.target.checked ? '1' : '' })} /> Inclure ceux qui ne siègent plus</label>
-  <div class="seg" style="margin-left:auto"><button class:on={!graph} onclick={() => setQuery({ graphe: '' })}>Tableau</button><button class:on={graph} onclick={() => setQuery({ graphe: '1' })}>Nuage</button></div>
+  <div class="seg" style="margin-left:auto"><button class={{ on: !graph }} onclick={() => setQuery({ graphe: '' })}>Tableau</button><button class={{ on: graph }} onclick={() => setQuery({ graphe: '1' })}>Nuage</button></div>
 </div>
 {#if graph}
   <div class="controls">
@@ -45,18 +45,18 @@
     {#if pts}<svg width={w - 44} height={H} viewBox="0 0 {w} {H}" role="img" aria-label="{M[gx].s} et {M[gy].s}">
       <line x1={pts.mx} x2={pts.mx} y1="14" y2={H - 38} class="med" /><line x1="52" x2={w - 20} y1={pts.my} y2={pts.my} class="med" />
       <text x={pts.mx + 5} y="22">Médiane {M[gx].f(pts.mdx)}</text><text x={w - 20} y={pts.my - 6} text-anchor="end">Médiane {M[gy].f(pts.mdy)}</text>
-      {#each pts.p as p (p.x.id)}<a href="#/depute/{p.x.id}" tabindex="-1"><circle cx={p.cx} cy={p.cy} r="4.6" fill={G[p.x.g].c} use:tip={() => ({ t: `${p.x.n} (${p.x.g})`, l: [`${M[gx].s} : ${M[gx].f(p.x[gx])}`, `${M[gy].s} : ${M[gy].f(p.x[gy])}`] })} /></a>{/each}
+      {#each pts.p as p (p.x.id)}<a href="#/depute/{p.x.id}" tabindex="-1" aria-label={p.x.n}><circle cx={p.cx} cy={p.cy} r="4.6" fill={G[p.x.g].c} {@attach tip(() => ({ t: `${p.x.n} (${p.x.g})`, l: [`${M[gx].s} : ${M[gx].f(p.x[gx])}`, `${M[gy].s} : ${M[gy].f(p.x[gy])}`] }))} /></a>{/each}
       {#each pts.kept as l}<text class="nm" x={l.cx + (l.cx > w - 130 ? -8 : 8)} y={l.cy + 4} text-anchor={l.cx > w - 130 ? 'end' : 'start'}>{l.x.nom} ({l.x.g})</text>{/each}
       <text x={w / 2} y={H - 8} text-anchor="middle" class="ax">{M[gx].s}, de {M[gx].f(pts.X0)} à {M[gx].f(pts.X1)}</text><text transform="translate(16 {H / 2}) rotate(-90)" text-anchor="middle" class="ax">{M[gy].s}, jusqu'à {M[gy].f(pts.Y1)}</text>
     </svg>{/if}
     <p class="note">Un point par député ayant siégé pour au moins 300 scrutins. L'échelle verticale est compressée (racine carrée) pour séparer les petites valeurs.</p>
   </div>
 {:else}
-  <div class="controls"><div class="seg">{#each Object.keys(sets) as s}<button class:on={set === s} onclick={() => setQuery({ vue: s, tri: '', sens: '' })}>{s}</button>{/each}</div><span style="color:var(--page-ink2);font-size:.87rem">{rows.length} députés</span></div>
+  <div class="controls"><div class="seg">{#each Object.keys(sets) as s}<button class={{ on: set === s }} onclick={() => setQuery({ vue: s, tri: '', sens: '' })}>{s}</button>{/each}</div><span style="color:var(--page-ink2);font-size:.87rem">{rows.length} députés</span></div>
   <div class="panel flat"><div class="scroll"><table>
-    <thead><tr><th><button onclick={() => setQuery({ tri: 'nom', sens: sort === 'nom' && q.sens !== 'desc' ? 'desc' : 'asc' })}>Nom</button></th><th>Groupe</th><th>Circonscription</th>{#each cols as c}<th class="r" aria-sort={sort === c ? (dir === -1 ? 'descending' : 'ascending') : undefined}><button class:act={sort === c} onclick={() => by(c)} use:tip={M[c].d}>{label(c, app.roast)}{sort === c ? (dir === -1 ? ' ↓' : ' ↑') : ''}</button></th>{/each}</tr></thead>
+    <thead><tr><th><button onclick={() => setQuery({ tri: 'nom', sens: sort === 'nom' && q.sens !== 'desc' ? 'desc' : 'asc' })}>Nom</button></th><th>Groupe</th><th>Circonscription</th>{#each cols as c}<th class="r" aria-sort={sort === c ? (dir === -1 ? 'descending' : 'ascending') : undefined}><button class={{ act: sort === c }} onclick={() => by(c)} {@attach tip(M[c].d)}>{label(c, app.roast)}{sort === c ? (dir === -1 ? ' ↓' : ' ↑') : ''}</button></th>{/each}</tr></thead>
     <tbody>{#each rows.slice(0, limit) as x (x.id)}<tr><td class="nm"><a href="#/depute/{x.id}">{x.n}</a></td><td><Gr g={x.g} /></td><td class="mut">{x.dep} {x.circo}</td>
-      {#each cols as c}{@const z = x[c] == null ? 0 : Math.max(0, Math.min(1, (x[c] - ext[c][0]) / (ext[c][1] - ext[c][0] || 1)))}<td class="r c"><i style="width:{z * 88}%"></i><span class:mut={x[c] == null}>{M[c].f(x[c])}</span></td>{/each}</tr>{/each}</tbody>
+      {#each cols as c}{const z = $derived(x[c] == null ? 0 : Math.max(0, Math.min(1, (x[c] - ext[c][0]) / (ext[c][1] - ext[c][0] || 1))))}<td class="r c"><i style="width:{z * 88}%"></i><span class={{ mut: x[c] == null }}>{M[c].f(x[c])}</span></td>{/each}</tr>{/each}</tbody>
   </table></div>
   {#if rows.length > limit}<button class="more" onclick={() => (limit += 200)}>Afficher la suite ({rows.length - limit} restants)</button>{/if}</div>
 {/if}

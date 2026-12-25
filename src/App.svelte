@@ -34,11 +34,11 @@
       <svg viewBox="0 0 32 18" width="30" height="17" aria-hidden="true"><path d="M1 17a15 15 0 0 1 30 0h-5a10 10 0 0 0-20 0zM9 17a7 7 0 0 1 14 0h-4a3 3 0 0 0-6 0z" fill="currentColor" /></svg>
       Hémicycle
     </a>
-    <nav class:open aria-label="Rubriques">
+    <nav class={{ open }} aria-label="Rubriques">
       {#each nav as [k, s, r]}<a href="#/{k}" aria-current={page === k || (k === 'deputes' && (page === 'depute' || page === 'duel')) || (k === 'scrutins' && page === 'scrutin') ? 'page' : undefined}>{app.roast ? r : s}</a>{/each}
     </nav>
     <button class="find" onclick={() => (app.search = true)} aria-label="Chercher un député ou un scrutin">Chercher <kbd>/</kbd></button>
-    <button class="mode" role="switch" aria-checked={app.roast} onclick={() => setRoast(!app.roast)} title="Mêmes données, autre ton"><span class:on={!app.roast}>Sérieux</span><span class:on={app.roast}>Roast</span></button>
+    <button class="mode" role="switch" aria-checked={app.roast} onclick={() => setRoast(!app.roast)} title="Mêmes données, autre ton"><span class={{ on: !app.roast }}>Sérieux</span><span class={{ on: app.roast }}>Roast</span></button>
     <button class="burger" aria-expanded={open} aria-label="Menu" onclick={() => (open = !open)}>{open ? 'Fermer' : 'Menu'}</button>
   </div>
 </header>
