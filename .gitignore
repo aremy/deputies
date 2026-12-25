@@ -102,3 +102,9 @@ dist
 
 # TernJS port file
 .tern-port
+
+# Hémicycle : données brutes et données générées
+.cache/
+dist/
+public/data/
+__pycache__/

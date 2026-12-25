@@ -1,0 +1,17 @@
+<script>
+  // Barres horizontales : rows = [{ k, v, c?, h?, t? }]
+  import { tip } from './tip.svelte.js'
+  import Gr from './Gr.svelte'
+  let { rows, f = (v) => v, max = null, lab = '110px' } = $props()
+  let top = $derived(max ?? Math.max(...rows.map((r) => r.v ?? 0), 1e-9))
+</script>
+<div class="b" style="--l:{lab}">
+  {#each rows as r}
+    <div class="k">{#if r.g}<Gr g={r.g} link />{:else if r.h}<a href={r.h}>{r.k}</a>{:else}{r.k}{/if}</div>
+    <div class="t" use:tip={r.t}><i style="width:{Math.max(0, (100 * (r.v ?? 0)) / top) * .82}%;background:{r.c ?? 'var(--bar)'}"></i><span>{f(r.v)}</span></div>
+  {/each}
+</div>
+<style>
+  .b { display: grid; grid-template-columns: var(--l) minmax(0, 1fr); gap: 5px 10px; align-items: center; font-size: .87rem; }
+  .k { overflow-wrap: anywhere; line-height: 1.25; } .t { display: flex; align-items: center; gap: 7px; } i { height: 13px; border-radius: 0 4px 4px 0; min-width: 2px; } span { font-size: .82rem; white-space: nowrap; color: var(--ink2); }
+</style>

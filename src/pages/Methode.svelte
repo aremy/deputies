@@ -1,0 +1,29 @@
+<script>
+  import { app, load } from '../lib/store.svelte.js'
+  import { M } from '../lib/metrics.js'
+  import { day, int, pc } from '../lib/fmt.js'
+  let d = $state(null); load('debats').then((x) => (d = x))
+</script>
+<div class="head"><h1>Méthode et limites</h1><p class="lead">Les chiffres sont les mêmes en mode sérieux et en mode roast. Seul le ton change.</p></div>
+<div class="panel art">
+  <h2>D'où viennent les données</h2>
+  <p>Open data de l'Assemblée nationale (acteurs, scrutins, amendements, dossiers, agenda, questions, comptes rendus), HATVP (déclarations d'intérêts) et Sénat (liste des sénateurs), sous Licence Ouverte. Le site est recalculé chaque nuit. Mise à jour : {day(app.meta.maj)}, dernier scrutin : {day(app.meta.dernier)}.</p>
+  <h2>Ce que la participation ne dit pas</h2>
+  <ul><li>La participation moyenne est basse ({pc(app.meta.part)}) parce que l'essentiel des scrutins porte sur des amendements, votés par les seuls députés spécialistes ou de permanence. Les votes importants, à {pc(app.meta.partsol)}, sont plus parlants.</li><li>Les congés maladie, maternité et les missions ne sont pas publiés. Un chiffre bas peut avoir une raison que nous ignorons.</li><li>Les présidents (Assemblée, groupes, commissions) et les anciens ministres sont exclus par défaut des classements, car leur fonction les tient loin du vote.</li><li>Un suppléant n'est compté qu'à partir de sa prise de fonction réelle, pas de la date d'élection du titulaire.</li><li>Les votes à main levée, majoritaires, ne laissent aucune trace nominative.</li><li>Pour une motion de censure, seuls les votes pour sont recensés : ne pas la voter n'est pas compté comme une absence.</li></ul>
+  <h2>Contradictions</h2>
+  <p>« Voter contre sa signature » compare la liste des signataires d'un amendement et le vote nominatif sur ce même amendement, rapprochés par numéro, date et nom d'auteur. Un amendement peut avoir été modifié avant le vote : c'est un indice, pas une preuve d'hypocrisie. Le lien vers le scrutin et l'amendement permet de vérifier.</p>
+  <h2>Défaites évitables</h2>
+  <p>On suppose que tous les absents d'un groupe auraient voté comme sa majorité, et que personne d'autre n'aurait changé son vote. C'est un calcul, pas une contre-histoire : si un groupe se mobilise, les autres aussi.</p>
+  <h2>Liens et copinages</h2>
+  <p>Cosigner un texte ou voter de la même façon ne prouve ni amitié ni entente. L'indice « fois plus que la norme » compare deux députés à la moyenne des paires de leurs deux groupes.</p>
+  <h2>Tonalité</h2>
+  <p>Trois listes de mots, publiées ci-dessous, comptées pour 1 000 mots prononcés. Pas d'intelligence artificielle, pas de détection d'ironie ni de négation : « ce n'est pas une honte » compte comme hostile.</p>
+  {#if d}{#each Object.entries(d.lex) as [k, l]}<p class="lex"><b>{k[0].toUpperCase() + k.slice(1)}</b> : {l.join(', ')}.</p>{/each}{/if}
+  <h2>Projections</h2>
+  <p>Fréquences passées des positions de chaque groupe selon l'auteur du texte, la nature du vote et le thème. Aucune information sur l'actualité, les négociations ou le contenu du texte. La fiabilité est mesurée sur des mois que le modèle n'a pas vus.</p>
+  <h2>Thèmes</h2>
+  <p>Attribués automatiquement d'après les mots du titre. Un texte n'a qu'un thème, et il arrive que ce ne soit pas le meilleur.</p>
+  <h2>Toutes les définitions</h2>
+  <table><tbody>{#each Object.values(M) as m}<tr><td><b>{m.s}</b><br /><span class="mut">En roast : {m.r}</span></td><td>{m.d}</td></tr>{/each}</tbody></table>
+</div>
+<style>.art { display: grid; gap: 12px; padding: 30px; } .art h2 { margin-top: 16px; } .art h2:first-child { margin: 0; } ul { margin: 0; padding-left: 20px; max-width: 74ch; display: grid; gap: 5px; } .lex { font-size: .85rem; color: var(--ink2); max-width: 90ch; } td { vertical-align: top; }</style>
