@@ -2,6 +2,7 @@
   import Mot from '../ui/Mot.svelte'
   import { app, byId, load, scrutins, G } from '../lib/store.svelte.js'
   import { M, aide, label } from '../lib/metrics.js'
+  import { K, SENS } from '../lib/classements.js'
   import { pc, int, day, month, POS, url, heures, dec } from '../lib/fmt.js'
   import Gr from '../ui/Gr.svelte'
   import Dep from '../ui/Dep.svelte'
@@ -15,34 +16,18 @@
   $effect(() => { const u = id; d = null; err = false; load(`depute/${u}`).then((r) => { if (u === id) d = r }).catch(() => (err = true)) })
   let med = $derived((k) => { const v = app.deps.filter((y) => y.actif && y.g === x.g && y[k] != null && y.nb >= 500).map((y) => y[k]).sort((a, b) => a - b); return v[v.length >> 1] })
   const keys = ['part', 'sol', 'jours', 'com', 'loy', 'abst', 'deleg', 'gagne', 'mots', 'inter', 'amd', 'amdtx']
+  // Le rang 1 est toujours la valeur la plus élevée ; on précise si c'est un bon point.
+  const fiche = (k, v) => ({ ...aide(k, `Médiane du groupe : ${M[k].f(v)}`), o: ['Rang 1 : la valeur la plus élevée, parmi tous les députés classés.', SENS[K[k].pol].d] })
   let elle = $derived(x?.civ === 'Mme')
   // Portrait en une phrase, construit uniquement à partir des rangs calculés.
   let bio = $derived.by(() => {
     if (!d || !x) return ''
-    const r = d.rangs, n = r.part?.[1], o = [], hi = (k, p = .1) => r[k] && r[k][0] <= r[k][1] * p, lo = (k, p = .1) => r[k] && r[k][0] > r[k][1] * (1 - p), P = elle ? 'Elle' : 'Il'
-    if (app.roast) {
-      if (lo('part')) o.push(`${P} vote si rarement que son bouton est encore sous garantie`)
-      if (hi('part')) o.push(`${P} vote tellement qu'on soupçonne un lit de camp sous le pupitre`)
-      if (hi('inter')) o.push(`${int(x.inter)} interjections au compteur : la salle entière connaît le son de sa voix`)
-      if (hi('mots')) o.push(`${int(x.mots)} mots prononcés, et toujours pas de résumé`)
-      if (lo('mots')) o.push(`${int(x.mots)} mots en tout : un trajet en taxi est plus bavard`)
-      if (hi('abst')) o.push('au moment de choisir, son courage consulte')
-      if (lo('loy')) o.push('son président de groupe prend un comprimé avant chaque vote')
-      if (hi('loy') && x.g !== 'NI') o.push('son indépendance d’esprit est actuellement en réparation')
-      if (hi('host')) o.push('son vocabulaire est interdit aux moins de 16 ans')
-      if (hi('court')) o.push('sa politesse épuise les sténographes')
-      if (hi('fix', .06)) o.push(`${x.fix} fois, la faute au bouton`)
-      if (x.contra >= 8) o.push(`${x.contra} votes contre sa propre signature`)
-      if (hi('amd')) o.push(`${int(x.amd)} amendements : les arbres ont peur`)
-      if (hi('deleg')) o.push('vote beaucoup, mais surtout avec la main des autres')
-      if (!o.length) o.push(`Rien à signaler, et c'est peut-être le pire : ${elle ? 'élue parfaitement moyenne' : 'élu parfaitement moyen'} sur tous nos indicateurs`)
-    } else {
-      if (r.part) o.push(`${P} a participé à ${pc(x.part)} des scrutins (rang ${r.part[0]} sur ${n})`)
-      if (x.loy != null) o.push(`a suivi son groupe dans ${pc(x.loy)} de ses votes`)
-      if (x.mots > 0) o.push(`a prononcé ${int(x.mots)} mots en séance`)
-      if (x.amd) o.push(`a déposé ${int(x.amd)} amendements, dont ${int(x.amdok)} adoptés`)
-    }
-    return app.roast ? o.slice(0, 4).map((s) => s[0].toUpperCase() + s.slice(1) + '.').join(' ') : o.join(', ') + '.'
+    const r = d.rangs, n = r.part?.[1], o = [], P = elle ? 'Elle' : 'Il'
+    if (r.part) o.push(`${P} a participé à ${pc(x.part)} des scrutins (rang ${r.part[0]} sur ${n})`)
+    if (x.loy != null) o.push(`a suivi son groupe dans ${pc(x.loy)} de ses votes`)
+    if (x.mots > 0) o.push(`a prononcé ${int(x.mots)} mots en séance`)
+    if (x.amd) o.push(`a déposé ${int(x.amd)} amendements, dont ${int(x.amdok)} adoptés`)
+    return o.join(', ') + '.'
   })
   let S = $derived((n) => sc?.by[n])
   let weeks = $derived.by(() => { if (!d) return []; const by = {}; app.meta.jours.forEach((j, i) => { const m = j.slice(0, 7); (by[m] ??= []).push({ j, s: d.jours[i] }) }); return Object.entries(by) })
@@ -61,18 +46,18 @@
     {#if x.role}<p class="warn">{x.role} : cette fonction réduit mécaniquement la participation aux votes et aux commissions.</p>{/if}
     {#if x.nb < 1000}<p class="warn">Siège depuis le {day(x.du)} : seulement {int(x.nb)} scrutins, les pourcentages sont fragiles.</p>{/if}
   </div>
-  <div class="act"><a class="btn" href="#/duel/{id}">{app.roast ? 'Organiser un duel' : 'Comparer'}</a><a class="btn" href={url.dep(id)} target="_blank" rel="noopener">Fiche officielle</a></div>
+  <div class="act"><a class="btn" href="#/duel/{id}">Comparer</a><a class="btn" href={url.dep(id)} target="_blank" rel="noopener">Fiche officielle</a></div>
 </div>
 {#if d}
 <p class="bio">{bio}</p>
 <div class="panel keys">
   {#each keys as k}{const m = $derived(med(k))}
-    <div {@attach tip(aide(k, `Médiane du groupe : ${M[k].f(m)}`))}><span>{label(k, app.roast)} <Info c={aide(k, `Médiane du groupe : ${M[k].f(m)}`)} /></span><b class="num">{M[k].f(x[k])}</b>
+    <div {@attach tip(fiche(k, m))}><span>{label(k)} <Info c={fiche(k, m)} /></span><b class="num">{M[k].f(x[k])}</b>
       <div class="gauge">{#if d.rangs[k]}<i style="left:{100 * (1 - (d.rangs[k][0] - 1) / Math.max(1, d.rangs[k][1] - 1))}%"></i>{/if}</div><small>{d.rangs[k] ? `${d.rangs[k][0]}${d.rangs[k][0] === 1 ? 'er' : 'e'} sur ${d.rangs[k][1]}` : 'Non classé'}</small></div>
   {/each}
 </div>
 
-<section class="sect"><h2>{app.roast ? 'Pointage' : 'Présence'} <Info a="Présence" /></h2>
+<section class="sect"><h2>Présence <Info a="Présence" /></h2>
   <div class="grid g2">
     <div class="panel"><header><h3>Participation aux scrutins par mois <Info k="part" /></h3></header>
       <Line x={app.meta.mois} fx={month} f={(v) => Math.round(v) + ' %'} min={0} max={100} series={[{ n: x.nom, c: 'var(--accent)', v: d.mois.map((q) => (q[1] >= 10 ? q[0] : null)) }, { n: 'Tous', c: '#8792a8', v: app.meta.partMois }]} /></div>
@@ -81,13 +66,13 @@
   </div>
 </section>
 
-<section class="sect"><h2>{app.roast ? 'Ce que fait son doigt' : 'Votes'} <Info a="Votes" /></h2>
+<section class="sect"><h2>Votes <Info a="Votes" /></h2>
   <div class="grid g2">
-    <div class="panel"><header><h3>{app.roast ? 'Coups de canif' : 'Votes contre la ligne de son groupe'} <Info k="ndiss" /></h3><p>{int(x.ndiss)} au total. Les votes sur des textes entiers d'abord.</p></header>
+    <div class="panel"><header><h3>Votes contre la ligne de son groupe <Info k="ndiss" /></h3><p>{int(x.ndiss)} au total. Les votes sur des textes entiers d'abord.</p></header>
       <ul class="list">{#each d.diss.slice(0, 7) as [n, v, l]}{#if S(n)}<li><a href="#/scrutin/{n}">{S(n).t}</a> <span class="mut">{S(n).texte}, {day(S(n).d)}</span><br /><span class="v v{v}">{POS[v]}</span> <span class="mut">quand son groupe votait {POS[l]}</span></li>{/if}{:else}<li class="mut">Aucun.</li>{/each}</ul></div>
     <div class="grid" style="align-content:start">
       <div class="panel"><header><h3>Par thème</h3><p>Loyauté au groupe selon le sujet des textes.</p></header><Bars rows={d.themes.filter((t) => t[3] != null).map((t) => ({ k: t[0], v: t[3], t: { t: t[0], l: [`Participation ${pc(t[1])}`, `Vote pour ${pc(t[2])}`, `Conforme au groupe ${pc(t[3])}`] } }))} f={pc} max={100} lab="160px" /></div>
-      {#if d.contra.length || d.fix.length}<div class="panel"><header><h3>{app.roast ? 'Pièces à conviction' : 'Contradictions et corrections'}</h3></header><ul class="list">
+      {#if d.contra.length || d.fix.length}<div class="panel"><header><h3>Contradictions et corrections</h3></header><ul class="list">
         {#each d.contra.slice(0, 4) as [n, a]}{#if S(n)}<li>A voté <span class="v v3">contre</span> un amendement {a ? 'dont il ou elle est auteur' : 'cosigné'} : <a href="#/scrutin/{n}">{S(n).t}</a> <span class="mut">{day(S(n).d)}</span></li>{/if}{/each}
         {#each d.fix.slice(0, 4) as [n, v, w]}{#if S(n)}<li>Enregistré <span class="v v{v}">{POS[v]}</span>, a déclaré avoir voulu voter <span class="v v{w}">{POS[w]}</span> : <a href="#/scrutin/{n}">{S(n).t}</a> <span class="mut">{day(S(n).d)}</span></li>{/if}{/each}</ul>
         {#if d.contra.length}<p class="note">Un vote contre sa signature peut s'expliquer : amendement modifié par un sous-amendement, retiré puis repris par un autre, ou erreur de vote.</p>{/if}</div>{/if}
@@ -99,27 +84,27 @@
     {#if hf.length > hl}<button class="btn" style="margin-top:10px" onclick={() => (hl += 100)}>Afficher la suite</button>{/if}</details>
 </section>
 
-<section class="sect"><h2>{app.roast ? 'Ses fréquentations' : 'Proximités'} <Info a="proximites" /></h2>
+<section class="sect"><h2>Proximités <Info a="proximites" /></h2>
   <div class="grid g3">
-    <div class="panel"><header><h3>{app.roast ? 'Âmes sœurs d’en face' : 'Votes les plus proches, hors de son groupe'} <Info a="identiques" /></h3></header><ul class="list">{#each d.ailleurs as [u, s, n]}<li class="row"><Dep id={u} /><a class="num" href="#/duel/{id}/{u}">{pc(s)}</a></li>{/each}</ul></div>
-    <div class="panel"><header><h3>{app.roast ? 'Signent ensemble en douce' : 'Cosignataires hors de son groupe'} <Info a="cosignes" /></h3></header><ul class="list">{#each d.cosign as [u, n]}<li class="row"><Dep id={u} /><span class="num">{n}</span></li>{:else}<li class="mut">Moins de 5 cosignatures communes avec chaque député d'un autre groupe.</li>{/each}</ul></div>
-    <div class="panel"><header><h3>{app.roast ? 'Jumeaux et faux frères' : 'Dans son groupe : plus proches, plus éloignés'}</h3></header><ul class="list">{#each [...d.proches.slice(0, 3), ...d.loin.slice(0, 2)] as [u, s, n]}<li class="row"><Dep id={u} /><a class="num" href="#/duel/{id}/{u}">{pc(s)}</a></li>{/each}</ul></div>
+    <div class="panel"><header><h3>Votes les plus proches, hors de son groupe <Info a="identiques" /></h3></header><ul class="list">{#each d.ailleurs as [u, s, n]}<li class="row"><Dep id={u} /><a class="num" href="#/duel/{id}/{u}">{pc(s)}</a></li>{/each}</ul></div>
+    <div class="panel"><header><h3>Cosignataires hors de son groupe <Info a="cosignes" /></h3></header><ul class="list">{#each d.cosign as [u, n]}<li class="row"><Dep id={u} /><span class="num">{n}</span></li>{:else}<li class="mut">Moins de 5 cosignatures communes avec chaque député d'un autre groupe.</li>{/each}</ul></div>
+    <div class="panel"><header><h3>Dans son groupe : plus proches, plus éloignés</h3></header><ul class="list">{#each [...d.proches.slice(0, 3), ...d.loin.slice(0, 2)] as [u, s, n]}<li class="row"><Dep id={u} /><a class="num" href="#/duel/{id}/{u}">{pc(s)}</a></li>{/each}</ul></div>
   </div>
 </section>
 
-<section class="sect"><h2>{app.roast ? 'Au micro (et sans micro)' : 'Prises de parole'} <Info a="Parole" /></h2>
+<section class="sect"><h2>Prises de parole <Info a="Parole" /></h2>
   <div class="grid g3">
-    <div class="panel"><header><h3>{app.roast ? 'Ses marottes' : 'Mots caractéristiques'} <Info a="vocabulaire" /></h3><p>Mots employés nettement plus que par les autres députés.</p></header>{#if d.voc.length}<p class="voc">{#each d.voc as w}<span>{w}</span>{/each}</p>{:else}<p class="mut">Pas assez de prises de parole.</p>{/if}
-      {#if d.tics.length}<h3 style="margin:14px 0 4px">{app.roast ? 'Disques rayés' : 'Expressions récurrentes'}</h3><ul class="list">{#each d.tics as [t, n]}<li class="row"><span>« {t} »</span><span class="num">{n}</span></li>{/each}</ul>{/if}</div>
-    <div class="panel"><header><h3>{app.roast ? 'Le bruit' : 'Ambiance'}</h3></header><table><tbody>
+    <div class="panel"><header><h3>Mots caractéristiques <Info a="vocabulaire" /></h3><p>Mots employés nettement plus que par les autres députés.</p></header>{#if d.voc.length}<p class="voc">{#each d.voc as w}<span>{w}</span>{/each}</p>{:else}<p class="mut">Pas assez de prises de parole.</p>{/if}
+      {#if d.tics.length}<h3 style="margin:14px 0 4px">Expressions récurrentes</h3><ul class="list">{#each d.tics as [t, n]}<li class="row"><span>« {t} »</span><span class="num">{n}</span></li>{/each}</ul>{/if}</div>
+    <div class="panel"><header><h3>Ambiance</h3></header><table><tbody>
       <tr><td><Mot k="min">Temps de parole estimé</Mot></td><td class="r num">{heures(x.min)}</td></tr><tr><td><Mot k="inter">Interjections lancées</Mot></td><td class="r num">{int(x.inter)}</td></tr><tr><td><Mot k="subies">Interjections subies</Mot></td><td class="r num">{int(x.subies)}</td></tr><tr><td><Mot k="appl">Applaudissements</Mot></td><td class="r num">{int(x.appl)}</td></tr><tr><td><Mot a="applx">dont venus d'autres groupes</Mot></td><td class="r num">{int(x.applx)}</td></tr><tr><td><Mot k="rires">Rires et sourires</Mot></td><td class="r num">{int(x.rires)}</td></tr><tr><td><Mot k="rappels">Rappels au règlement</Mot></td><td class="r num">{int(x.rappels)}</td></tr></tbody></table>
       {#if d.long[1]}<p class="note" style="margin-top:8px">Plus longue intervention : {int(d.long[0])} mots le {day(d.long[1])}{d.long[2] ? `, ${d.long[2]}` : ''}.</p>{/if}</div>
-    <div class="panel"><header><h3>{app.roast ? 'Ses meilleurs ennemis' : 'Coupe la parole à'}</h3></header><ul class="list">{#each d.coupe as [u, n]}<li class="row"><Dep id={u} /><span class="num">{n}</span></li>{:else}<li class="mut">Personne.</li>{/each}</ul>
-      {#if d.bancs.length}<h3 style="margin:12px 0 4px">{app.roast ? 'Son répertoire' : 'Interjections favorites'}</h3><ul class="list">{#each d.bancs.slice(0, 5) as [t, n]}<li class="row"><span>« {t} »</span><span class="num">{n}</span></li>{/each}</ul>{/if}</div>
+    <div class="panel"><header><h3>Coupe la parole à</h3></header><ul class="list">{#each d.coupe as [u, n]}<li class="row"><Dep id={u} /><span class="num">{n}</span></li>{:else}<li class="mut">Personne.</li>{/each}</ul>
+      {#if d.bancs.length}<h3 style="margin:12px 0 4px">Interjections favorites</h3><ul class="list">{#each d.bancs.slice(0, 5) as [t, n]}<li class="row"><span>« {t} »</span><span class="num">{n}</span></li>{/each}</ul>{/if}</div>
   </div>
 </section>
 
-<section class="sect"><h2>{app.roast ? 'La paperasse' : 'Travail législatif'} <Info a="Production" /></h2>
+<section class="sect"><h2>Travail législatif <Info a="Production" /></h2>
   <div class="grid g3">
     <div class="panel"><header><h3>Sort de ses {int(x.amd)} amendements</h3></header><Bars rows={[['adopte', 'Adoptés'], ['rejete', 'Rejetés'], ['tombe', 'Tombés'], ['retire', 'Retirés'], ['nonsoutenu', 'Non soutenus'], ['irrecevable', 'Irrecevables'], ['autre', 'En attente']].map(([k, l]) => ({ k: l, v: d.am[k] }))} f={int} lab="100px" />
       {#if d.sources.length}<h3 style="margin:14px 0 4px">Sources citées dans ses exposés <Info a="organisations" /></h3><p class="voc">{#each d.sources as [s, n]}<span>{s} ({n})</span>{/each}</p>{/if}</div>
@@ -128,13 +113,13 @@
   </div>
 </section>
 
-<section class="sect"><h2>{app.roast ? 'Argent et autres loisirs' : "Déclaration d'intérêts"}</h2>
+<section class="sect"><h2>Déclaration d'intérêts</h2>
   {#if d.hatvp}<Interets h={d.hatvp} lien={d.hatvp_url} />{:else}<div class="panel"><p>Aucune déclaration exploitable dans les données ouvertes de la HATVP. {d.hstat.length ? `Statut le plus récent : ${d.hstat[0][1].toLowerCase()}.` : ''} Une déclaration peut exister au format PDF ou être en cours de publication. {#if d.hatvp_url}<a href={d.hatvp_url} target="_blank" rel="noopener">Voir la fiche HATVP</a>{/if}</p></div>{/if}
   {#if d.deports.length}<div class="panel" style="margin-top:16px"><header><h3>Déports déclarés <Info a="deports" /></h3><p>Textes sur lesquels il ou elle a choisi de ne pas intervenir.</p></header><ul class="list">{#each d.deports as p}<li><b>{p.cible}</b> <span class="mut">{day(p.le)}</span><br />{p.motif || p.portee}</li>{/each}</ul></div>{/if}
 </section>
 
 <section class="sect"><h2>Fonctions</h2><div class="panel cols">
-  {#each [['Commission', d.commissions], ['Autres instances', d.fonctions], ['Au Gouvernement', d.gouv], ['Organismes extérieurs', d.organismes], [app.roast ? 'Clubs de voyage (groupes d’amitié)' : "Groupes d'amitié", d.amities]] as [t, l]}{#if l.length}<div><h3>{t}</h3><ul class="list">{#each l as f}<li>{f.n} <span class="mut">{f.q !== 'Membre' ? f.q : ''}{f.du ? ` depuis le ${day(f.du)}${f.au ? `, jusqu'au ${day(f.au)}` : ''}` : ''}</span></li>{/each}</ul></div>{/if}{/each}
+  {#each [['Commission', d.commissions], ['Autres instances', d.fonctions], ['Au Gouvernement', d.gouv], ['Organismes extérieurs', d.organismes], ["Groupes d'amitié", d.amities]] as [t, l]}{#if l.length}<div><h3>{t}</h3><ul class="list">{#each l as f}<li>{f.n} <span class="mut">{f.q !== 'Membre' ? f.q : ''}{f.du ? ` depuis le ${day(f.du)}${f.au ? `, jusqu'au ${day(f.au)}` : ''}` : ''}</span></li>{/each}</ul></div>{/if}{/each}
 </div></section>
 {:else}<p style="padding:40px 0">Chargement de la fiche…</p>{/if}
 {/if}

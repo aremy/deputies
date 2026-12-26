@@ -1,5 +1,5 @@
 <script>
-  import { app, boot, setRoast } from './lib/store.svelte.js'
+  import { app, boot } from './lib/store.svelte.js'
   import { day } from './lib/fmt.js'
   import Search from './ui/Search.svelte'
   import Tip from './ui/Tip.svelte'
@@ -11,16 +11,18 @@
     groupes: () => import('./pages/Groupes.svelte'), scrutins: () => import('./pages/Scrutins.svelte'), scrutin: () => import('./pages/Scrutin.svelte'),
     liens: () => import('./pages/Liens.svelte'), debats: () => import('./pages/Debats.svelte'), influence: () => import('./pages/Influence.svelte'),
     interets: () => import('./pages/Interets.svelte'), senateur: () => import('./pages/Senateur.svelte'), projections: () => import('./pages/Projections.svelte'),
-    palmares: () => import('./pages/Palmares.svelte'), textes: () => import('./pages/Textes.svelte'), methode: () => import('./pages/Methode.svelte'),
+    palmares: () => import('./pages/Palmares.svelte'), roast: () => import('./pages/Roast.svelte'), textes: () => import('./pages/Textes.svelte'), methode: () => import('./pages/Methode.svelte'),
   }
   const nav = [
-    ['palmares', 'Palmarès', 'Déshonneur'], ['deputes', 'Députés', 'Les 577'], ['groupes', 'Groupes', 'Les clans'], ['scrutins', 'Scrutins', 'Scrutins'], ['textes', 'Textes', 'Textes'],
-    ['debats', 'Débats', 'Engueulades'], ['liens', 'Liens', 'Copinages'], ['influence', 'Influence', 'Souffleurs'], ['interets', 'Intérêts', 'Portefeuilles'], ['projections', 'Projections', 'Oracle'],
+    ['palmares', 'Palmarès'], ['deputes', 'Députés'], ['groupes', 'Groupes'], ['scrutins', 'Scrutins'], ['textes', 'Textes'],
+    ['debats', 'Débats'], ['liens', 'Liens'], ['influence', 'Influence'], ['interets', 'Intérêts'], ['projections', 'Projections'], ['roast', 'Roast'],
   ]
   let ready = boot()
   let open = $state(false)
   let page = $derived(app.route.parts[0])
   $effect(() => { page; open = false })
+  // Le velours rouge est réservé à l'onglet Roast.
+  $effect(() => { document.documentElement.classList.toggle('roast', page === 'roast') })
   function key(e) {
     if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); app.search = true }
   }
@@ -35,10 +37,9 @@
       Hémicycle
     </a>
     <nav class={{ open }} aria-label="Rubriques">
-      {#each nav as [k, s, r]}<a href="#/{k}" aria-current={page === k || (k === 'deputes' && (page === 'depute' || page === 'duel')) || (k === 'scrutins' && page === 'scrutin') ? 'page' : undefined}>{app.roast ? r : s}</a>{/each}
+      {#each nav as [k, s]}<a href="#/{k}" aria-current={page === k || (k === 'deputes' && (page === 'depute' || page === 'duel')) || (k === 'scrutins' && page === 'scrutin') ? 'page' : undefined}>{s}</a>{/each}
     </nav>
     <button class="find" onclick={() => (app.search = true)} aria-label="Chercher un député ou un scrutin">Chercher <kbd>/</kbd></button>
-    <button class="mode" role="switch" aria-checked={app.roast} onclick={() => setRoast(!app.roast)} title="Mêmes données, autre ton"><span class={{ on: !app.roast }}>Sérieux</span><span class={{ on: app.roast }}>Roast</span></button>
     <button class="burger" aria-expanded={open} aria-label="Menu" onclick={() => (open = !open)}>{open ? 'Fermer' : 'Menu'}</button>
   </div>
 </header>
@@ -77,9 +78,6 @@
   nav a:hover { color: var(--page-ink); } nav a[aria-current] { color: var(--page-ink); font-weight: 650; box-shadow: inset 0 -2px var(--page-link); border-radius: 0; }
   .find { background: none; border: 1px solid var(--page-line); border-radius: 6px; padding: 5px 9px; font-size: .85rem; color: var(--page-ink2); white-space: nowrap; }
   kbd { font: inherit; opacity: .7; padding-left: 4px; }
-  .mode { display: inline-flex; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--page-ink) 12%, transparent); padding: 3px; font-size: .85rem; }
-  .mode span { padding: 4px 11px; border-radius: 99px; color: var(--page-ink2); transition: background .2s; }
-  .mode span.on { background: var(--page-link); color: #fff; font-weight: 650; } :global(.roast) .mode span.on { color: #3d0814; }
   .burger { display: none; background: none; border: 0; padding: 6px; }
   footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--page-line); color: var(--page-ink2); font-size: .85rem; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
   .wait { padding: 60px 0; color: var(--page-ink2); }

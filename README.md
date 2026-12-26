@@ -1,6 +1,6 @@
 # Hémicycle
 
-Explorer l'activité de l'Assemblée nationale (17e législature) en deux tons : **sérieux** et **roast**. Les chiffres sont les mêmes, seul le texte change.
+Explorer l'activité de l'Assemblée nationale (17e législature) : palmarès des députés et des groupes, fiches, scrutins, débats, et un onglet **Roast** pour les podiums, les bizarreries et les corrélations douteuses.
 
 Votes, présence, commissions, amendements, questions, comptes rendus de séance, liens entre députés, déclarations d'intérêts HATVP (députés et sénateurs) et projections.
 
@@ -35,7 +35,7 @@ npm run dev
 | `pipeline/hatvp.py` | déclarations d'intérêts |
 | `pipeline/projections.py` | habitudes de vote et test à l'aveugle |
 | `pipeline/build.py` | assemble tout dans `public/data` |
-| `src/` | site Svelte ; les deux voix sont dans `src/lib/metrics.js` et dans chaque page |
+| `src/` | site Svelte ; définitions dans `src/lib/metrics.js` et `aide.js`, sens des classements dans `classements.js`, verdicts statistiques dans `correlations.js` |
 
 ## Qualité du code Python
 

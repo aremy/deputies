@@ -4,7 +4,7 @@
   import { day, int, pc } from '../lib/fmt.js'
   let d = $state(null); load('debats').then((x) => (d = x))
 </script>
-<div class="head"><h1>Méthode et limites</h1><p class="lead">Les chiffres sont les mêmes en mode sérieux et en mode roast. Seul le ton change.</p></div>
+<div class="head"><h1>Méthode et limites</h1><p class="lead">D'où viennent les chiffres, comment ils sont calculés, et ce qu'ils ne disent pas.</p></div>
 <div class="panel art">
   <h2>D'où viennent les données</h2>
   <p>Open data de l'Assemblée nationale (acteurs, scrutins, amendements, dossiers, agenda, questions, comptes rendus), HATVP (déclarations d'intérêts) et Sénat (liste des sénateurs), sous Licence Ouverte. Le site est recalculé chaque nuit. Mise à jour : {day(app.meta.maj)}, dernier scrutin : {day(app.meta.dernier)}.</p>
@@ -16,6 +16,10 @@
   <p>On suppose que tous les absents d'un groupe auraient voté comme sa majorité, et que personne d'autre n'aurait changé son vote. C'est un calcul, pas une contre-histoire : si un groupe se mobilise, les autres aussi.</p>
   <h2>Liens et copinages</h2>
   <p>Cosigner un texte ou voter de la même façon ne prouve ni amitié ni entente. L'indice « fois plus que la norme » compare deux députés à la moyenne des paires de leurs deux groupes.</p>
+  <h2>Meilleurs, pires et neutres</h2>
+  <p>Le palmarès ne parle de meilleurs et de pires que lorsqu'un sens de lecture est défendable : venir voter, siéger en commission, suivre ses propres amendements. Ce choix est le nôtre et reste discutable. L'âge, la loyauté ou le temps de parole sont neutres : le classement montre les extrêmes sans les juger. Pour les groupes, on utilise le calcul le plus juste selon l'indicateur (tous les votes du groupe, médiane ou moyenne par député), indiqué sous chaque carte. Les non-inscrits, qui ne forment pas un groupe, n'y sont pas classés.</p>
+  <h2>Corrélations de l'onglet Roast</h2>
+  <p>Corrélation de rang (Spearman) entre deux chiffres, chez les députés ayant siégé pour au moins 1 000 scrutins, hors non-inscrits. On la recalcule ensuite « à groupe égal », en comparant chacun aux membres de son propre groupe : si le lien disparaît, il venait de l'étiquette politique. Un lien qui résiste reste une coïncidence statistique, pas une cause.</p>
   <h2>Tonalité</h2>
   <p>Trois listes de mots, publiées ci-dessous, comptées pour 1 000 mots prononcés. Pas d'intelligence artificielle, pas de détection d'ironie ni de négation : « ce n'est pas une honte » compte comme hostile.</p>
   {#if d}{#each Object.entries(d.lex) as [k, l]}<p class="lex"><b>{k[0].toUpperCase() + k.slice(1)}</b> : {l.join(', ')}.</p>{/each}{/if}
@@ -24,6 +28,6 @@
   <h2>Thèmes</h2>
   <p>Attribués automatiquement d'après les mots du titre. Un texte n'a qu'un thème, et il arrive que ce ne soit pas le meilleur.</p>
   <h2>Toutes les définitions</h2>
-  <table><tbody>{#each Object.values(M) as m}<tr><td><b>{m.s}</b><br /><span class="mut">En roast : {m.r}</span></td><td>{m.d}<br /><span class="mut">{m.w}</span></td></tr>{/each}</tbody></table>
+  <table><tbody>{#each Object.values(M) as m}<tr><td><b>{m.s}</b></td><td>{m.d}<br /><span class="mut">{m.w}</span></td></tr>{/each}</tbody></table>
 </div>
 <style>.art { display: grid; gap: 12px; padding: 30px; } .art h2 { margin-top: 16px; } .art h2:first-child { margin: 0; } ul { margin: 0; padding-left: 20px; max-width: 74ch; display: grid; gap: 5px; } .lex { font-size: .85rem; color: var(--ink2); max-width: 90ch; } td { vertical-align: top; }</style>

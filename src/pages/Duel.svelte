@@ -20,15 +20,15 @@
   })
   let X = $derived(byId[a]), Y = $derived(byId[b])
 </script>
-<div class="head"><h1>{app.roast ? 'Duel au sommet' : 'Comparer deux députés'}</h1>
+<div class="head"><h1>Comparer deux députés</h1>
   <div class="controls">{#each [0, 1] as i}<select value={i ? b ?? '' : a ?? ''} onchange={(e) => go(i, e.target.value)} aria-label={i ? 'Second député' : 'Premier député'}><option value="">Choisir…</option>{#each opts as o}<option value={o.id}>{o.nom} {o.n.replace(' ' + o.nom, '')} ({o.g})</option>{/each}</select>{/each}</div></div>
 {#if X && Y}
   <div class="grid g2">
     <div class="panel"><table><thead><tr><th class="r"><Dep id={a} /></th><th></th><th><Dep id={b} /></th></tr></thead><tbody>
-      {#each keys as k}{const d = $derived(X[k] == null || Y[k] == null || X[k] === Y[k] ? 0 : (X[k] > Y[k]) !== lowWins.has(k) ? 1 : 2)}<tr><td class={['r num', { w: d === 1 }]}>{M[k].f(X[k])}</td><td class="k"><span {@attach tip(aide(k))}>{label(k, app.roast)}</span> <Info {k} /></td><td class={['num', { w: d === 2 }]}>{M[k].f(Y[k])}</td></tr>{/each}</tbody></table></div>
+      {#each keys as k}{const d = $derived(X[k] == null || Y[k] == null || X[k] === Y[k] ? 0 : (X[k] > Y[k]) !== lowWins.has(k) ? 1 : 2)}<tr><td class={['r num', { w: d === 1 }]}>{M[k].f(X[k])}</td><td class="k"><span {@attach tip(aide(k))}>{label(k)}</span> <Info {k} /></td><td class={['num', { w: d === 2 }]}>{M[k].f(Y[k])}</td></tr>{/each}</tbody></table></div>
     <div class="grid" style="align-content:start">
       {#if cmp}<div class="panel"><header><h2>{cmp.n ? pc((100 * cmp.same) / cmp.n) : 'Jamais'} {cmp.n ? 'd’accord' : 'croisés'}</h2><p>{int(cmp.n)} scrutins où les deux se sont exprimés.</p></header><table><tbody>{#each cmp.th as [t, [s, n]]}<tr><td>{t}</td><td class="r num">{pc((100 * s) / n)}</td><td class="r mut">{n} votes</td></tr>{/each}</tbody></table></div>
-      <div class="panel"><header><h2>{app.roast ? 'Sujets de dispute' : 'Désaccords'}</h2><p>Votes sur des textes entiers d'abord, puis les plus récents.</p></header><ul class="list">{#each cmp.dif.slice(0, 10) as z}<li><a href="#/scrutin/{z.s.n}">{z.s.t}</a> <span class="mut">{z.s.texte}, {day(z.s.d)}</span><br />{X.nom} <span class="v v{z.x}">{POS[z.x]}</span>, {Y.nom} <span class="v v{z.y}">{POS[z.y]}</span></li>{/each}</ul></div>{/if}
+      <div class="panel"><header><h2>Désaccords</h2><p>Votes sur des textes entiers d'abord, puis les plus récents.</p></header><ul class="list">{#each cmp.dif.slice(0, 10) as z}<li><a href="#/scrutin/{z.s.n}">{z.s.t}</a> <span class="mut">{z.s.texte}, {day(z.s.d)}</span><br />{X.nom} <span class="v v{z.x}">{POS[z.x]}</span>, {Y.nom} <span class="v v{z.y}">{POS[z.y]}</span></li>{/each}</ul></div>{/if}
     </div>
   </div>
 {:else}<p class="lead">Choisissez deux noms, ou partez d'une <a href="#/liens">paire remarquable</a>.</p>{/if}

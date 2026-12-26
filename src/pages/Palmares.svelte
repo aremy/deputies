@@ -1,65 +1,70 @@
 <script>
-  import { app, G, ORDER, setQuery } from '../lib/store.svelte.js'
-  import { M, aide, label } from '../lib/metrics.js'
+  import { app, G, ORDER, load, setQuery } from '../lib/store.svelte.js'
+  import { plain } from '../lib/fmt.js'
+  import { A } from '../lib/aide.js'
+  import { K, FAMS, SENS, bouts, classer, classerG, vivier, def, aideRang, fmtG } from '../lib/classements.js'
   import { tip } from '../ui/tip.svelte.js'
   import Info from '../ui/Info.svelte'
   import Dep from '../ui/Dep.svelte'
-  import Bars from '../ui/Bars.svelte'
-  // sens : -1 = du plus au moins ; phrase roast par catégorie
-  const cats = [
-    ['Présence', "L'école buissonnière", [['part', 1], ['part', -1, 'haut'], ['sol', 1], ['jours', 1], ['com', 1], ['deleg', -1], ['absown', -1], ['nonsout', -1]]],
-    ['Votes', 'Les girouettes et les robots', [['abst', -1], ['ndiss', -1], ['loy', 1], ['gagne', -1], ['gagne', 1, 'bas'], ['fix', -1], ['contra', -1]]],
-    ['Parole', 'Le bruit et la fureur', [['mots', -1], ['mots', 1, 'bas'], ['inter', -1], ['subies', -1], ['appl', -1], ['rires', -1], ['rappels', -1], ['long', -1], ['host', -1], ['court', -1], ['alarm', -1]]],
-    ['Production', 'Les stakhanovistes', [['amd', -1], ['amdok', -1], ['amdtx', 1], ['cosign', -1], ['qe', -1], ['ppl', -1]]],
-    ['Intérêts et parcours', 'Les nantis et les meubles', [['parts', -1], ['rev', -1], ['legs', -1], ['age', -1], ['age', 1, 'bas']]],
-  ]
-  // Titres du mode roast quand le classement est pris par le bas.
-  const ENVERS = { loy: 'Électrons libres', amdtx: 'Rendement négatif' }
-  const PUN = {
-    part: ['Le siège est tiède, mais pas grâce à eux.', ''], 'part/haut': ['Quelqu’un devrait vérifier qu’ils ont une vie.', 'Participation la plus élevée'], sol: ['Même le jour de la photo de classe.', ''], jours: ['Avis de recherche.', ''], com: ['La commission a commencé sans eux. Et fini aussi.', ''],
-    deleg: ['« Vote pour moi, j’ai piscine. »', ''], absown: ['Déposer un amendement, puis ne pas venir voter dessus.', ''], nonsout: ['Appelé trois fois au micro, l’amendement attend toujours ses parents.', ''], abst: ['Être payé pour avoir un avis, et s’abstenir d’en avoir un.', ''],
-    ndiss: ['Le groupe a dit blanc.', ''], loy: ['Le chef de groupe a leur photo sur sa cible de fléchettes.', 'Loyauté la plus faible'], gagne: ['Toujours du côté du manche.', ''], 'gagne/bas': ['Abonnés à la défaite, avec constance.', 'Votes gagnants : les plus faibles'], fix: ['Pour, contre : deux boutons, c’était beaucoup.', ''], contra: ['Relire avant de signer. Ou relire avant de voter.', ''],
-    mots: ['Le micro demande une prime de pénibilité.', ''], 'mots/bas': ['Le silence est d’or. Eux, c’est la Banque de France.', 'Mots prononcés : les plus discrets'], inter: ['Pas besoin de micro quand on a du coffre.', ''], subies: ['Impossible de finir une phr…', ''], appl: ['Surtout par leurs propres copains.', ''], rires: ['Volontairement ou non, le compte rendu ne précise pas.', ''], rappels: ['Le règlement, page 58, alinéa on s’ennuie.', ''], long: ['Et je conclurai en trois points.', ''],
-    host: ['Les repas de famille doivent être sympas.', ''], court: ['Merci, monsieur le président, merci infiniment, merci.', ''], alarm: ['Tout va s’effondrer, sauf l’indemnité.', ''], amd: ['Imprimeurs, remerciez-les.', ''], amdok: ['Il paraît que ça sert à quelque chose, un amendement.', ''], amdtx: ['Beaucoup de râteaux, un certain courage.', "Taux d'adoption le plus faible"], cosign: ['Signent tout. Essayez avec votre note de restaurant.', ''],
-    qe: ['Les ministères ont créé un filtre anti-spam.', ''], ppl: ['Une loi par insomnie.', ''], parts: ['La vie est dure, mais les coussins sont moelleux.', ''], rev: ['Député, un métier d’appoint.', ''], legs: ['Livrés avec le bâtiment.', ''], age: ['Ont connu le Minitel en commission.', ''], 'age/bas': ['Demandent encore le code du wifi au proviseur.', 'Les plus jeunes'],
-  }
-  let k = $derived(app.route.parts[1] ?? null), sens = $derived(app.route.parts[2] ?? '')
-  let entry = $derived(k && (cats.flatMap((c) => c[2]).find((e) => e[0] === k && (e[2] ?? '') === sens) ?? [k, -1]))
-  let g = $derived(app.route.q.g ?? ''), role = $derived(app.route.q.role === '1')
-  let pool = $derived(app.deps.filter((x) => x.actif && x.nb >= 1000 && (!g || x.g === g) && (role || !x.role)))
-  const rank = (key, dir, n) => pool.filter((x) => x[key] != null && (!/host|court|alarm/.test(key) || x.mots > 10000)).sort((a, b) => dir * (a[key] - b[key])).slice(0, n)
-  const title = (key, s) => (app.roast ? (!s && ENVERS[key]) || label(key, true) + (s === 'bas' ? ', mais à l’envers' : s === 'haut' ? ', mention très bien' : '') : PUN[s ? `${key}/${s}` : key]?.[1] || M[key]?.s)
-  const pun = (key, s) => PUN[s ? `${key}/${s}` : key]?.[0]
-  let byG = $derived(k ? ORDER.map((q) => { const v = app.deps.filter((x) => x.actif && x.g === q && x[k] != null && x.nb >= 1000).map((x) => x[k]).sort((a, b) => a - b); return { g: q, v: v[v.length >> 1], c: G[q].c } }).filter((x) => x.v != null) : [])
+  import Gr from '../ui/Gr.svelte'
+  import Sens from '../ui/Sens.svelte'
+  import Carte from '../ui/Carte.svelte'
+  let gr = $state(null); load('groupes').then((x) => (gr = x))
+  let q = $derived(app.route.q), k = $derived(K[app.route.parts[1]] ? app.route.parts[1] : null)
+  let grp = $derived(q.vue === 'groupes' || !!K[k]?.groupe), role = $derived(q.role === '1'), g = $derived(q.g ?? ''), pool = $derived(vivier({ g, role }))
+  let fam = $derived(q.cat === 'tout' || FAMS.includes(q.cat) ? q.cat : ''), envers = $derived(q.ordre === 'pire')
+  let keys = $derived(Object.keys(K).filter((x) => (grp || !K[x].groupe) && (fam === 'tout' ? true : fam ? K[x].fam === fam : K[x].star)))
+  // Positifs et négatifs d'abord, neutres ensuite ; les plus parlants en tête.
+  const tri = (l) => l.toSorted((a, b) => (K[b].star ?? 0) - (K[a].star ?? 0) || K[b].pol - K[a].pol)
+  let lots = $derived([['Bons et mauvais points', 'Ces indicateurs ont un sens de lecture : on peut parler de meilleurs et de pires.', tri(keys.filter((x) => K[x].pol))], ['Statistiques neutres', 'Le plus et le moins, sans jugement : aucun des deux bouts n’est meilleur.', tri(keys.filter((x) => !K[x].pol))]].filter((l) => l[2].length))
+  const onglets = [['', 'L’essentiel'], ...FAMS.map((f) => [f, f]), ['tout', 'Tout']]
+  const essentiel = { t: 'L’essentiel', l: ['Les indicateurs les plus parlants de chaque catégorie.'], w: 'Pour se faire une idée en une minute, avant de creuser.' }
+
+  // Page d'un classement
+  let cl = $derived(!k ? [] : grp ? (gr ? classerG(gr, k) : []) : classer(pool, k)), b = $derived(k && bouts(k)), m = $derived(k && def(k)), f = $derived(k && (grp ? fmtG(k) : m.f))
+  let cherche = $state(''), max = $derived(Math.max(...cl.map((r) => r.v), 1e-9))
+  let rows = $derived((envers ? cl.toReversed() : cl).filter((r) => grp || !cherche || plain(r.x.n + ' ' + r.x.dep).includes(plain(cherche))))
 </script>
 <div class="head">
-  <h1>{k ? title(k, sens) : app.roast ? 'Tableau de déshonneur' : 'Palmarès'}</h1>
-  <p class="lead">{k ? (app.roast ? pun(k, sens) : M[k].d) : app.roast ? 'Trente-sept façons de se faire remarquer. Tout est vrai, tout est sourcé, rien n’est juste.' : 'Tous les classements individuels, de la présence aux intérêts déclarés.'}</p>
+  <h1>{k ? m.s : 'Palmarès'}</h1>
+  <p class="lead">{k ? m.d : 'Les meilleurs, les pires et les extrêmes, par député ou par groupe. Chaque carte indique le sens de lecture : une valeur élevée peut être un bon point, un mauvais point, ou ni l’un ni l’autre.'}</p>
 </div>
 <div class="controls">
-  {#if k}<a class="btn" href="#/palmares">Tous les classements</a>{/if}
-  <label>Groupe <select value={g} onchange={(e) => setQuery({ g: e.target.value })}><option value="">Tous</option>{#each ORDER as q}<option value={q}>{G[q].n}</option>{/each}</select></label>
-  <label><input type="checkbox" checked={role} onchange={(e) => setQuery({ role: e.target.checked ? '1' : '' })} /> Inclure les présidents (Assemblée, groupe, commission) et ex-ministres</label>
+  {#if k}<a class="btn" href="#/palmares{grp ? '?vue=groupes' : ''}">Tous les classements</a>{/if}
+  {#if !K[k]?.groupe}<div class="seg" role="group" aria-label="Qui classer"><button class={{ on: !grp }} aria-pressed={!grp} onclick={() => setQuery({ vue: '' })}>Députés</button><button class={{ on: grp }} aria-pressed={grp} onclick={() => setQuery({ vue: 'groupes' })}>Groupes</button></div>{/if}
+  {#if k}<div class="seg" role="group" aria-label="Ordre"><button class={{ on: !envers }} aria-pressed={!envers} onclick={() => setQuery({ ordre: '' })}>{K[k].pol ? 'Meilleurs d’abord' : 'Du plus au moins'}</button><button class={{ on: envers }} aria-pressed={envers} onclick={() => setQuery({ ordre: 'pire' })}>{K[k].pol ? 'Pires d’abord' : 'Du moins au plus'}</button></div>{/if}
+  {#if !grp}
+    <label>Groupe <select value={g} onchange={(e) => setQuery({ g: e.target.value })}><option value="">Tous</option>{#each ORDER as x}<option value={x}>{G[x].n}</option>{/each}</select></label>
+    <label><input type="checkbox" checked={role} onchange={(e) => setQuery({ role: e.target.checked ? '1' : '' })} /> Inclure les présidents (Assemblée, groupe, commission) et ex-ministres</label>
+  {/if}
 </div>
 {#if k}
   <div class="grid side">
-    <div class="panel"><div class="scroll"><table class="cl"><thead><tr><th class="r">Rang</th><th>Député</th><th class="ci">Circonscription</th><th class="r">{M[k].s}</th></tr></thead><tbody>
-      {#each rank(k, entry[1], 50) as x, i}<tr><td class="r mut">{i + 1}</td><td><Dep id={x.id} photo /></td><td class="mut ci">{x.dep}{x.role ? `, ${x.role.toLowerCase()}` : ''}</td><td class="r num">{M[k].f(x[k])}</td></tr>{/each}
-    </tbody></table></div></div>
-    <div class="panel" style="align-self:start"><header><h2>Par groupe</h2><p>Valeur médiane des députés du groupe.</p></header><Bars rows={byG} f={M[k].f} lab="62px" /><h3 style="margin-top:18px">Pourquoi c'est utile</h3><p class="note">{M[k].w}</p>{#if app.roast}<p class="note" style="margin-top:8px">{M[k].d}</p>{/if}</div>
+    <div class="panel">
+      {#if !grp}<div class="controls"><input type="search" bind:value={cherche} placeholder="Trouver un député ou un département" aria-label="Trouver un député ou un département" /><span class="mut">{rows.length === cl.length ? `${cl.length} classés` : `${rows.length} sur ${cl.length} classés`}</span></div>{/if}
+      <table><thead><tr><th class="r">Rang</th><th>{grp ? 'Groupe' : 'Député'}</th>{#if !grp}<th class="ci">Circonscription</th>{/if}<th class="va">{m.s}</th></tr></thead><tbody>
+        {#each rows as r (r.id)}<tr><td class="r mut">{r.rg}</td><td>{#if grp}<Gr g={r.g} link /> <span class="mut ci">{G[r.g].n}</span>{:else}<Dep id={r.id} photo />{/if}</td>{#if !grp}<td class="mut ci">{r.x.dep}{r.x.role ? `, ${r.x.role.toLowerCase()}` : ''}</td>{/if}<td class="va"><span class="num">{f(r.v)}</span><i style="width:{Math.max(0, (100 * r.v) / max)}%;background:{grp ? r.c : 'var(--bar)'}"></i></td></tr>{:else}<tr><td colspan="4" class="mut">Aucun résultat. Effacez la recherche ou changez de groupe.</td></tr>{/each}
+      </tbody></table>
+    </div>
+    <aside class="panel lire"><h2>Comment lire</h2><Sens {k} /><p>{SENS[K[k].pol].d}</p>
+      <p><b class={b.debut.c}>Rang 1 : {K[k].pol ? 'le meilleur' : 'la valeur la plus haute'}.</b> {b.debut.t} : {b.debut.d}.</p>
+      <p><b class={b.fin.c}>Dernier rang : {K[k].pol ? 'le pire' : 'la valeur la plus basse'}.</b> {b.fin.t} : {b.fin.d}.</p>
+      <h3>Pourquoi c'est utile</h3><p>{m.w}</p>
+      <p class="note">{grp ? `Valeur d’un groupe : ${K[k].gu ?? 'moyenne par député'}. Les non-inscrits ne forment pas un groupe et ne sont pas classés.` : 'À valeur égale, même rang. Députés en exercice ayant siégé pour au moins 1 000 scrutins. Les congés maladie et maternité ne sont pas publiés.'}</p>
+    </aside>
   </div>
 {:else}
-  {#each cats as [s, r, list]}
-    <section class="sect" style="margin-top:28px"><h2 style="margin-bottom:12px">{app.roast ? r : s} <Info a={s} /></h2>
-      <div class="cards">{#each list as [key, dir, sfx]}
-        <article class="panel"><h3><a href="#/palmares/{key}{sfx ? '/' + sfx : ''}" {@attach tip(aide(key))}>{title(key, sfx ?? '')}</a> <Info k={key} /></h3>
-          {#if app.roast}<p class="mut">{pun(key, sfx ?? '')}</p>{/if}
-          <ol>{#each rank(key, dir, 5) as x, i}<li class={{ first: i === 0 }}><Dep id={x.id} photo={i === 0} /><span class="num">{M[key].f(x[key])}</span></li>{/each}</ol></article>
-      {/each}</div></section>
+  <div class="cats" role="group" aria-label="Catégorie">{#each onglets as [v, l]}<button class={{ on: fam === v }} aria-pressed={fam === v} onclick={() => setQuery({ cat: v })} {@attach tip(A[v] ?? (v ? null : essentiel))}>{l}</button>{/each}</div>
+  {#each lots as [t, d, l] (t)}
+    <section class="sect lot"><h2>{t}</h2><p>{d}</p>
+      <div class="cartes">{#each l as x (x)}{#if !grp || gr}<Carte k={x} {pool} gr={grp ? gr : null} />{/if}{/each}</div></section>
   {/each}
-  <p class="lead" style="font-size:.9rem;margin-top:20px">Députés en exercice ayant siégé pour au moins 1 000 scrutins. Les congés maladie et maternité ne figurent pas dans les données ouvertes : un chiffre bas peut avoir une excellente raison.</p>
+  <p class="lead fin">{grp ? 'Les non-inscrits ne forment pas un groupe et ne sont pas classés.' : 'Députés en exercice ayant siégé pour au moins 1 000 scrutins.'} Les congés maladie et maternité ne figurent pas dans les données ouvertes : un mauvais rang peut avoir une excellente raison. <a href="#/methode">Méthode</a></p>
 {/if}
 <style>
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; } .cards .panel { padding: 16px 18px; display: grid; gap: 7px; align-content: start; } h3 a { text-decoration: none; } h3 a:hover { text-decoration: underline; }
-  ol { list-style: none; margin: 0; padding: 0; } li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .88rem; padding: 3px 0; } li.first { font-size: 1rem; padding-bottom: 6px; }
- @media (max-width: 640px) { .ci { display: none; } }</style>
+  .cats { display: flex; flex-wrap: wrap; gap: 2px 20px; border-bottom: 1px solid var(--page-line); margin-top: 22px; } .cats button { border: 0; background: none; padding: 9px 0; color: var(--page-ink2); font-size: 1.02rem; } .cats button:hover { color: var(--page-ink); } .cats .on { color: var(--page-ink); font-weight: 650; box-shadow: inset 0 -3px var(--page-link); }
+  .lot { margin-top: 26px; } .fin { font-size: .9rem; margin-top: 22px; }
+  .va { width: 34%; } .va .num { display: block; } .va i { display: block; height: 3px; border-radius: 0 2px 2px 0; margin-top: 3px; min-width: 1px; }
+  .lire { align-self: start; display: grid; gap: 11px; justify-items: start; font-size: .92rem; position: sticky; top: 70px; } .pos { color: var(--pour); } .neg { color: var(--contre); }
+  @media (max-width: 960px) { .lire { order: -1; position: static; } } @media (max-width: 640px) { .ci { display: none; } }
+</style>

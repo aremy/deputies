@@ -18,7 +18,7 @@
   })
   const C = ['#dfe4ec', '', 'var(--pour)', 'var(--contre)', 'var(--abst)'], gs = ORDER.filter((g) => g !== 'NI')
 </script>
-<div class="head"><h1>{app.roast ? 'Dix mille fois le même bouton' : 'Scrutins publics'} <Info a="scrutin" /></h1><p class="lead">Chaque vote nominatif de la législature, avec la position majoritaire de chaque groupe, de la gauche vers la droite.</p></div>
+<div class="head"><h1>Scrutins publics <Info a="scrutin" /></h1><p class="lead">Chaque vote nominatif de la législature, avec la position majoritaire de chaque groupe, de la gauche vers la droite.</p></div>
 <div class="controls">
   <input type="search" value={q.q ?? ''} oninput={(e) => setQuery({ q: e.target.value })} placeholder="Texte, sujet, auteur d'amendement" aria-label="Filtrer" />
   <select value={q.th ?? ''} onchange={(e) => setQuery({ th: e.target.value })} aria-label="Thème"><option value="">Tous les thèmes</option>{#each sc?.themes ?? [] as t}<option>{t}</option>{/each}</select>

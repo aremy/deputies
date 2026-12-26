@@ -1,19 +1,10 @@
-// État global : route (hash), mode sérieux / roast, données chargées une seule fois.
+// État global : route (hash), données chargées une seule fois.
 const parse = () => {
   const [path, qs = ''] = location.hash.replace(/^#\/?/, '').split('?')
   return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), q: Object.fromEntries(new URLSearchParams(qs)) }
 }
 
-export const app = $state({ route: parse(), roast: localStorage.getItem('mode') === 'roast', meta: null, deps: null, search: false })
-
-const applyMode = () => document.documentElement.classList.toggle('roast', app.roast)
-applyMode()
-
-export function setRoast(v) {
-  app.roast = v
-  localStorage.setItem('mode', v ? 'roast' : 'serieux')
-  applyMode()
-}
+export const app = $state({ route: parse(), meta: null, deps: null, search: false })
 
 addEventListener('hashchange', () => {
   const before = app.route.parts.join('/')
@@ -48,7 +39,12 @@ export async function boot() {
   const [meta, d] = await Promise.all([load('meta'), load('deputes')])
   meta.groupes.forEach(([g, n, c, s], k) => { G[g] = { g, n, c, s, k }; ORDER.push(g) })
   const deps = d.rows.map((r) => Object.fromEntries(d.cols.map((c, i) => [c, r[i]])))
-  for (const x of deps) byId[x.id] = x
+  for (const x of deps) {
+    byId[x.id] = x
+    // Taux, plus justes que des nombres bruts pour comparer ; vides quand la base est trop petite.
+    x.absownp = x.own >= 20 ? (100 * x.absown) / x.own : null
+    x.nonsoutp = x.amd >= 50 ? (100 * x.nonsout) / x.amd : null
+  }
   app.meta = meta
   app.deps = deps
 }

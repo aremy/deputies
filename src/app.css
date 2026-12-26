@@ -5,7 +5,7 @@
   --disp: 'Bricolage Grotesque Variable', system-ui, sans-serif; --text: 'Public Sans Variable', system-ui, sans-serif;
   color-scheme: light;
 }
-/* En mode roast, la page prend le velours rouge des banquettes ; les panneaux restent clairs pour que les données gardent les mêmes couleurs. */
+/* L'onglet Roast prend le velours rouge des banquettes. Les panneaux restent clairs pour que les données gardent les mêmes couleurs. */
 :root.roast { --bg: #6e1026; --page-ink: #fff3e9; --page-ink2: #f3bfc0; --page-line: #93304a; --page-link: #ffd84a; --bar: #9b1b30; }
 * { box-sizing: border-box; }
 html { background: var(--bg); transition: background .35s; }
@@ -61,6 +61,7 @@ td.r, th.r { text-align: right; }
 .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
 .mut { color: var(--ink2); font-size: .87em; }
 .num { font-family: var(--disp); font-weight: 640; white-space: nowrap; }
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 470px), 1fr)); gap: 14px; }
 .sect { margin-top: 44px; } .sect > h2 { margin-bottom: 6px; } .sect > p { color: var(--page-ink2); margin-bottom: 14px; }
 blockquote { margin: 0; font-size: 1rem; line-height: 1.45; }
 @media (max-width: 640px) { .wrap { padding: 0 14px 60px; } .panel { padding: 16px 14px; } .head { padding-top: 26px; } }

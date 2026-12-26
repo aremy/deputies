@@ -9,12 +9,12 @@
   import { tip } from '../ui/tip.svelte.js'
   let d = $state(null); load('reseau').then((x) => (d = x))
   const tabs = {
-    copains: ['Complices transpartisans', 'Copains comme cochons', "Paires de groupes différents qui cosignent beaucoup plus de textes que la moyenne entre leurs deux groupes."],
-    surprise: ['Votes étonnamment proches', 'Ils devraient se marier', "Paires de groupes différents dont l'accord dépasse le plus l'accord habituel entre leurs groupes."],
-    volume: ['Cosignatures en volume', 'Signent tout ensemble', 'Paires de groupes différents ayant le plus de textes cosignés en commun.'],
-    jumeaux: ['Jumeaux de vote', 'Un cerveau pour deux', 'Paires du même groupe aux votes les plus identiques (au moins 1 500 scrutins communs).'],
-    brouilles: ['Faux frères', 'Même groupe, autre planète', 'Paires du même groupe qui votent le moins souvent pareil (au moins 1 500 scrutins communs).'],
-    duels: ['Duels verbaux', 'Réglez ça dehors', "Qui interpelle le plus qui, entre groupes différents. Le premier interrompt le second."],
+    copains: ['Complices transpartisans', "Paires de groupes différents qui cosignent beaucoup plus de textes que la moyenne entre leurs deux groupes."],
+    surprise: ['Votes étonnamment proches', "Paires de groupes différents dont l'accord dépasse le plus l'accord habituel entre leurs groupes."],
+    volume: ['Cosignatures en volume', 'Paires de groupes différents ayant le plus de textes cosignés en commun.'],
+    jumeaux: ['Jumeaux de vote', 'Paires du même groupe aux votes les plus identiques (au moins 1 500 scrutins communs).'],
+    brouilles: ['Faux frères', 'Paires du même groupe qui votent le moins souvent pareil (au moins 1 500 scrutins communs).'],
+    duels: ['Duels verbaux', "Qui interpelle le plus qui, entre groupes différents. Le premier interrompt le second."],
   }
   let t = $derived(tabs[app.route.q.vue] ? app.route.q.vue : 'copains'), n = $state(20), focus = $state(null)
   // Disposition en cercle par groupe : stable, lisible, sans simulation.
@@ -27,11 +27,11 @@
   })
   let near = $derived(focus && net ? new Set(net.links.filter((l) => l.a === focus || l.b === focus).flatMap((l) => [l.a, l.b])) : null)
 </script>
-<div class="head"><h1>{app.roast ? 'Copinages' : 'Liens entre députés'}</h1><p class="lead">{app.roast ? 'Ils s’écharpent à 15 h devant les caméras et cosignent à 18 h. On a les reçus.' : 'Cosignatures, votes et interruptions dessinent des proximités que les étiquettes ne montrent pas.'}</p></div>
+<div class="head"><h1>Liens entre députés</h1><p class="lead">Cosignatures, votes et interruptions dessinent des proximités que les étiquettes ne montrent pas.</p></div>
 {#if d}
 <div class="grid side">
-  <div class="panel"><header><h2>{app.roast ? tabs[t][1] : tabs[t][0]} <Info a={t} /></h2><p>{tabs[t][2]}</p></header>
-    <div class="seg" style="margin-bottom:12px">{#each Object.entries(tabs) as [k, v]}<button class={{ on: t === k }} onclick={() => { setQuery({ vue: k }); n = 20 }} {@attach tip(A[k])}>{app.roast ? v[1] : v[0]}</button>{/each}</div>
+  <div class="panel"><header><h2>{tabs[t][0]} <Info a={t} /></h2><p>{tabs[t][1]}</p></header>
+    <div class="seg" style="margin-bottom:12px">{#each Object.entries(tabs) as [k, v]}<button class={{ on: t === k }} onclick={() => { setQuery({ vue: k }); n = 20 }} {@attach tip(A[k])}>{v[0]}</button>{/each}</div>
     <div class="scroll paires"><table>
       {#if t === 'duels'}<thead><tr><th>Interrompt</th><th>Est interrompu</th><th class="r"><Mot k="inter">Interjections</Mot></th></tr></thead><tbody>{#each d.duels.slice(0, n) as [a, b, c]}<tr><td><Dep id={a} photo /></td><td><Dep id={b} photo /></td><td class="r num">{c}</td></tr>{/each}</tbody>
       {:else}<thead><tr><th>Député</th><th>Député</th><th class="r"><Mot a="cosignes">Textes cosignés</Mot></th><th class="r"><Mot a="identiques">Votes identiques</Mot></th>{#if t === 'surprise'}<th class="r"><Mot a="attendu">Attendu</Mot></th>{/if}{#if t === 'copains'}<th class="r"><Mot a="norme">Par rapport à la norme</Mot></th>{/if}<th></th></tr></thead><tbody>{#each d[t].slice(0, n) as p}<tr><td><Dep id={p.a} photo /></td><td><Dep id={p.b} photo /></td><td class="r num">{int(p.co)}</td><td class="r num">{pc(p.sim)}</td>{#if t === 'surprise'}<td class="r mut">{pc(p.att)}</td>{/if}{#if t === 'copains'}<td class="r mut">{p.lift.toLocaleString('fr-FR')} fois plus</td>{/if}<td class="r"><a href="#/duel/{p.a}/{p.b}">Comparer</a></td></tr>{/each}</tbody>{/if}
@@ -44,6 +44,6 @@
       {#if !near}{#each ORDER as g}{const m = $derived(net.nodes.filter((p) => byId[p.u].g === g))}{#if m.length}{const a = $derived(m[m.length >> 1].a)}<text x={400 + 350 * Math.cos(a)} y={405 - 350 * Math.sin(a)} text-anchor="middle" class="gl">{g}</text>{/if}{/each}{/if}
     </svg>{/if}</div>
 </div>
-<section class="sect"><h2>{app.roast ? 'Qui paraphe avec qui' : 'Cosignatures entre groupes'} <Info a="cog" /></h2><div class="panel"><Matrix v={(p, q) => d.cog[G[p].k][G[q].k]} f={(x) => (x >= 1000 ? Math.round(x / 1000) + 'k' : x)} diag={false} rowLabel="paires signées" t={(p, q, x) => ({ t: `${p} et ${q}`, l: [`${int(x)} paires de cosignatures`] })} /></div></section>
+<section class="sect"><h2>Cosignatures entre groupes <Info a="cog" /></h2><div class="panel"><Matrix v={(p, q) => d.cog[G[p].k][G[q].k]} f={(x) => (x >= 1000 ? Math.round(x / 1000) + 'k' : x)} diag={false} rowLabel="paires signées" t={(p, q, x) => ({ t: `${p} et ${q}`, l: [`${int(x)} paires de cosignatures`] })} /></div></section>
 {/if}
 <style>svg { width: 100%; height: auto; overflow: visible; } path { fill: none; stroke: #7a88a3; opacity: .32; } path.off { opacity: .05; } path.hot { stroke: var(--accent); opacity: .85; } circle { stroke: var(--surface); stroke-width: 1.5; } text { font: 600 19px var(--text); fill: var(--ink); } .gl { font-size: 21px; } @media (max-width: 640px) { .paires :global(img) { display: none; } .paires :global(.dep) { display: grid; gap: 1px; } .paires td.mut { white-space: normal; } .paires td, .paires th { padding-left: 4px; padding-right: 4px; font-size: .82rem; } }</style>

@@ -29,7 +29,7 @@
     return { p, kept, mx: sx(qx[qx.length >> 1]), my: sy(qy[qy.length >> 1]), X0, X1, Y0, Y1, mdx: qx[qx.length >> 1], mdy: qy[qy.length >> 1] }
   })
 </script>
-<div class="head"><h1>{app.roast ? 'Le trombinoscope des suspects' : 'Députés'}</h1><p class="lead">{app.roast ? 'Triez par ce que vous voulez leur reprocher.' : 'Tous les indicateurs individuels, triables et filtrables. L’adresse de la page garde vos filtres.'}</p></div>
+<div class="head"><h1>Députés</h1><p class="lead">Tous les indicateurs individuels, triables et filtrables. L’adresse de la page garde vos filtres.</p></div>
 <div class="controls">
   <input type="search" placeholder="Nom, département, métier" value={q.q ?? ''} oninput={(e) => setQuery({ q: e.target.value })} aria-label="Filtrer" />
   <select value={q.g ?? ''} onchange={(e) => setQuery({ g: e.target.value })} aria-label="Groupe"><option value="">Tous les groupes</option>{#each ORDER as g}<option value={g}>{G[g].n}</option>{/each}</select>
@@ -40,8 +40,8 @@
 </div>
 {#if graph}
   <div class="controls">
-    <label>Horizontal <select value={gx} onchange={(e) => setQuery({ x: e.target.value })}>{#each Object.keys(M) as k}<option value={k}>{label(k, app.roast)}</option>{/each}</select></label><Info k={gx} />
-    <label>Vertical <select value={gy} onchange={(e) => setQuery({ y: e.target.value })}>{#each Object.keys(M) as k}<option value={k}>{label(k, app.roast)}</option>{/each}</select></label><Info k={gy} />
+    <label>Horizontal <select value={gx} onchange={(e) => setQuery({ x: e.target.value })}>{#each Object.keys(M) as k}<option value={k}>{label(k)}</option>{/each}</select></label><Info k={gx} />
+    <label>Vertical <select value={gy} onchange={(e) => setQuery({ y: e.target.value })}>{#each Object.keys(M) as k}<option value={k}>{label(k)}</option>{/each}</select></label><Info k={gy} />
   </div>
   <div class="panel" bind:clientWidth={w}>
     {#if pts}<svg width={w - 44} height={H} viewBox="0 0 {w} {H}" role="img" aria-label="{M[gx].s} et {M[gy].s}">
@@ -56,7 +56,7 @@
 {:else}
   <div class="controls"><div class="seg">{#each Object.keys(sets) as s}<button class={{ on: set === s }} onclick={() => setQuery({ vue: s, tri: '', sens: '' })} {@attach tip(A[s])}>{s}</button>{/each}</div><span style="color:var(--page-ink2);font-size:.87rem">{rows.length} députés</span></div>
   <div class="panel flat"><div class="scroll"><table>
-    <thead><tr><th><button onclick={() => setQuery({ tri: 'nom', sens: sort === 'nom' && q.sens !== 'desc' ? 'desc' : 'asc' })}>Nom</button></th><th>Groupe</th><th>Circonscription</th>{#each cols as c}<th class="r" aria-sort={sort === c ? (dir === -1 ? 'descending' : 'ascending') : undefined}><button class={{ act: sort === c }} onclick={() => by(c)} {@attach tip(aide(c))}>{label(c, app.roast)}{sort === c ? (dir === -1 ? ' ↓' : ' ↑') : ''}</button></th>{/each}</tr></thead>
+    <thead><tr><th><button onclick={() => setQuery({ tri: 'nom', sens: sort === 'nom' && q.sens !== 'desc' ? 'desc' : 'asc' })}>Nom</button></th><th>Groupe</th><th>Circonscription</th>{#each cols as c}<th class="r" aria-sort={sort === c ? (dir === -1 ? 'descending' : 'ascending') : undefined}><button class={{ act: sort === c }} onclick={() => by(c)} {@attach tip(aide(c))}>{label(c)}{sort === c ? (dir === -1 ? ' ↓' : ' ↑') : ''}</button></th>{/each}</tr></thead>
     <tbody>{#each rows.slice(0, limit) as x (x.id)}<tr><td class="nm"><a href="#/depute/{x.id}">{x.n}</a></td><td><Gr g={x.g} /></td><td class="mut">{x.dep} {x.circo}</td>
       {#each cols as c}{const z = $derived(x[c] == null ? 0 : Math.max(0, Math.min(1, (x[c] - ext[c][0]) / (ext[c][1] - ext[c][0] || 1))))}<td class="r c"><i style="width:{z * 88}%"></i><span class={{ mut: x[c] == null }}>{M[c].f(x[c])}</span></td>{/each}</tr>{/each}</tbody>
   </table></div>
