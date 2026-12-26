@@ -9,11 +9,10 @@ export const ABSURDES = {
   dept: { s: 'Numéro de département', f: int, v: (x) => (/^\d+$/.test(x.ndep) ? +x.ndep : null), d: 'Le numéro officiel, hors Corse et circonscriptions sans numéro.' },
   circo: { s: 'Numéro de circonscription', f: int, v: (x) => (/^\d+$/.test(x.circo) ? +x.circo : null), d: 'Son numéro dans le département.' },
 }
-export const PLACE = { place: { s: 'Numéro de siège', f: int, v: (x) => (/^\d+$/.test(x.place) ? +x.place : null), d: "Numéro du siège dans l'hémicycle. Les groupes sont assis par blocs." } }
-export const VARS = { ...ABSURDES, ...PLACE, ...Object.fromEntries(Object.entries(M).map(([k, m]) => [k, { ...m, v: (x) => (/^(host|court|alarm)$/.test(k) && x.mots <= 10000 ? null : x[k]) }])) }
+export const VARS = { ...ABSURDES, ...Object.fromEntries(Object.entries(M).map(([k, m]) => [k, { ...m, v: (x) => (/^(host|court|alarm)$/.test(k) && x.mots <= 10000 ? null : x[k]) }])) }
 
 // Paires qui mesurent presque la même chose ou dont l'une contient l'autre.
-const LIES = [['mots', 'min', 'appl', 'subies', 'rires', 'long', 'rappels', 'inter'], ['part', 'sol', 'jours', 'ndiss', 'absownp', 'absown'], ['amd', 'amdok', 'amdtx', 'nonsout', 'nonsoutp', 'absown'], ['loy', 'ndiss'], ['age', 'anc', 'legs'], ['lnom', 'lettre']]
+const LIES = [['mots', 'min', 'appl', 'subies', 'rires', 'long', 'rappels', 'inter'], ['part', 'sol', 'jours', 'ndiss', 'absownp', 'absown', 'fix', 'contra'], ['amd', 'amdok', 'amdtx', 'nonsout', 'nonsoutp', 'absown'], ['loy', 'ndiss'], ['age', 'anc', 'legs'], ['lnom', 'lettre']]
 const lies = (a, b) => LIES.some((l) => l.includes(a) && l.includes(b))
 
 function rangs(a) {

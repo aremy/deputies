@@ -16,9 +16,9 @@
   <p>On suppose que tous les absents d'un groupe auraient voté comme sa majorité, et que personne d'autre n'aurait changé son vote. C'est un calcul, pas une contre-histoire : si un groupe se mobilise, les autres aussi.</p>
   <h2>Liens et copinages</h2>
   <p>Cosigner un texte ou voter de la même façon ne prouve ni amitié ni entente. L'indice « fois plus que la norme » compare deux députés à la moyenne des paires de leurs deux groupes.</p>
-  <h2>Meilleurs, pires et neutres</h2>
-  <p>Le palmarès ne parle de meilleurs et de pires que lorsqu'un sens de lecture est défendable : venir voter, siéger en commission, suivre ses propres amendements. Ce choix est le nôtre et reste discutable. L'âge, la loyauté ou le temps de parole sont neutres : le classement montre les extrêmes sans les juger. Pour les groupes, on utilise le calcul le plus juste selon l'indicateur (tous les votes du groupe, médiane ou moyenne par député), indiqué sous chaque carte. Les non-inscrits, qui ne forment pas un groupe, n'y sont pas classés.</p>
-  <h2>Corrélations de l'onglet Roast</h2>
+  <h2>Meilleurs, pires, comportements et neutres</h2>
+  <p>Le palmarès ne parle de meilleurs et de pires que lorsque les deux bouts ont un sens : venir voter, siéger en commission. Pour un comportement négatif (vocabulaire hostile, vote contre sa propre signature) ou positif (courtoisie, amendements adoptés), il ne montre que les plus concernés : être à zéro est banal, pas exemplaire. Ce choix est le nôtre et reste discutable. L'âge, la loyauté ou le temps de parole sont neutres : le classement montre les extrêmes sans les juger. Pour les groupes, on utilise le calcul le plus juste selon l'indicateur (tous les votes du groupe, médiane ou moyenne par député), indiqué sous chaque carte. Les non-inscrits, qui ne forment pas un groupe, n'y sont pas classés.</p>
+  <h2>Corrélations de l'onglet Bizarreries</h2>
   <p>Corrélation de rang (Spearman) entre deux chiffres, chez les députés ayant siégé pour au moins 1 000 scrutins, hors non-inscrits. On la recalcule ensuite « à groupe égal », en comparant chacun aux membres de son propre groupe : si le lien disparaît, il venait de l'étiquette politique. Un lien qui résiste reste une coïncidence statistique, pas une cause.</p>
   <h2>Tonalité</h2>
   <p>Trois listes de mots, publiées ci-dessous, comptées pour 1 000 mots prononcés. Pas d'intelligence artificielle, pas de détection d'ironie ni de négation : « ce n'est pas une honte » compte comme hostile.</p>

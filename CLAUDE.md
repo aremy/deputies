@@ -15,12 +15,12 @@ Pipeline Python (`pipeline/`) qui produit des JSON statiques, lus par un site Sv
 - Un remaniement du pipeline ne doit changer aucun chiffre : comparer `public/data` avant et après, avec `PYTHONHASHSEED=0`.
 - `votes.verify` doit rester à 100 % de scrutins conformes.
 - Ne jamais publier les conjoints, les noms de collaborateurs ni les déclarations de patrimoine des parlementaires.
-- L'humour reste dans l'onglet Roast (`src/pages/Roast.svelte`) ; le reste du site est factuel. Chaque phénomène y est qualifié (gênant, rigolo, trompeur) avec sa réserve, sans insinuation d'illégalité. Les textes suivent les chiffres : rien d'écrit en dur.
+- L'humour, léger, reste dans l'onglet Bizarreries (`src/pages/Bizarreries.svelte`) ; le reste du site est factuel. Chaque phénomène y est qualifié (gênant, rigolo, trompeur) avec sa réserve, sans insinuation d'illégalité. Les textes suivent les chiffres : rien d'écrit en dur.
 
 ## Interface
 
 - Tout indicateur, onglet ou en-tête chiffré a une aide au survol : définition et « Pourquoi c'est utile ». Textes dans `src/lib/metrics.js` (indicateurs individuels) et `src/lib/aide.js` (le reste), affichés avec `Info` ou `Mot`. Vérifier la définition dans `pipeline/`.
-- Tout classement déclare son sens dans `src/lib/classements.js` : positif, négatif ou neutre, et qui se trouve à chaque bout. On n'écrit « meilleurs » et « pires » que si l'indicateur n'est pas neutre. Pour comparer, préférer un taux à un nombre brut.
+- Tout classement déclare son sens dans `src/lib/classements.js`  : à deux sens (meilleurs et pires), comportement positif ou négatif (on ne montre que les plus concernés), ou neutre. Un bout où trop de députés sont à égalité n'est pas affiché. Avant de mettre un chiffre en avant, vérifier où il se situe par rapport aux autres. Pour comparer, préférer un taux à un nombre brut.
 
 ## Publication
 

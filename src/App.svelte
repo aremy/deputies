@@ -11,18 +11,18 @@
     groupes: () => import('./pages/Groupes.svelte'), scrutins: () => import('./pages/Scrutins.svelte'), scrutin: () => import('./pages/Scrutin.svelte'),
     liens: () => import('./pages/Liens.svelte'), debats: () => import('./pages/Debats.svelte'), influence: () => import('./pages/Influence.svelte'),
     interets: () => import('./pages/Interets.svelte'), senateur: () => import('./pages/Senateur.svelte'), projections: () => import('./pages/Projections.svelte'),
-    palmares: () => import('./pages/Palmares.svelte'), roast: () => import('./pages/Roast.svelte'), textes: () => import('./pages/Textes.svelte'), methode: () => import('./pages/Methode.svelte'),
+    palmares: () => import('./pages/Palmares.svelte'), bizarreries: () => import('./pages/Bizarreries.svelte'), comprendre: () => import('./pages/Comprendre.svelte'), textes: () => import('./pages/Textes.svelte'), methode: () => import('./pages/Methode.svelte'),
   }
   const nav = [
     ['palmares', 'Palmarès'], ['deputes', 'Députés'], ['groupes', 'Groupes'], ['scrutins', 'Scrutins'], ['textes', 'Textes'],
-    ['debats', 'Débats'], ['liens', 'Liens'], ['influence', 'Influence'], ['interets', 'Intérêts'], ['projections', 'Projections'], ['roast', 'Roast'],
+    ['debats', 'Débats'], ['liens', 'Liens'], ['influence', 'Influence'], ['interets', 'Intérêts'], ['projections', 'Projections'], ['bizarreries', 'Bizarreries'], ['comprendre', 'Comprendre'],
   ]
   let ready = boot()
   let open = $state(false)
   let page = $derived(app.route.parts[0])
   $effect(() => { page; open = false })
-  // Le velours rouge est réservé à l'onglet Roast.
-  $effect(() => { document.documentElement.classList.toggle('roast', page === 'roast') })
+  // Ancienne adresse de l'onglet.
+  $effect(() => { if (page === 'roast') location.replace('#/bizarreries') })
   function key(e) {
     if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); app.search = true }
   }

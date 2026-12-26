@@ -17,7 +17,7 @@
   let med = $derived((k) => { const v = app.deps.filter((y) => y.actif && y.g === x.g && y[k] != null && y.nb >= 500).map((y) => y[k]).sort((a, b) => a - b); return v[v.length >> 1] })
   const keys = ['part', 'sol', 'jours', 'com', 'loy', 'abst', 'deleg', 'gagne', 'mots', 'inter', 'amd', 'amdtx']
   // Le rang 1 est toujours la valeur la plus élevée ; on précise si c'est un bon point.
-  const fiche = (k, v) => ({ ...aide(k, `Médiane du groupe : ${M[k].f(v)}`), o: ['Rang 1 : la valeur la plus élevée, parmi tous les députés classés.', SENS[K[k].pol].d] })
+  const fiche = (k, v) => ({ ...aide(k, `Médiane du groupe : ${M[k].f(v)}`), o: ['Rang 1 : la valeur la plus élevée, parmi tous les députés classés.', SENS[K[k].ty].d] })
   let elle = $derived(x?.civ === 'Mme')
   // Portrait en une phrase, construit uniquement à partir des rangs calculés.
   let bio = $derived.by(() => {

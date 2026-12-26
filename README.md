@@ -1,6 +1,6 @@
 # Hémicycle
 
-Explorer l'activité de l'Assemblée nationale (17e législature) : palmarès des députés et des groupes, fiches, scrutins, débats, et un onglet **Roast** pour les podiums, les bizarreries et les corrélations douteuses.
+Explorer l'activité de l'Assemblée nationale (17e législature) : palmarès des députés et des groupes, fiches, scrutins, débats, un onglet **Bizarreries** (phénomènes étonnants, corrélations douteuses) et une page **Comprendre** sur le travail de l'Assemblée.
 
 Votes, présence, commissions, amendements, questions, comptes rendus de séance, liens entre députés, déclarations d'intérêts HATVP (députés et sénateurs) et projections.
 

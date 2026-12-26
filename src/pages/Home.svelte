@@ -1,7 +1,7 @@
 <script>
   import { app, G, scrutins, votesOf, load, byId } from '../lib/store.svelte.js'
   import { int, pc, day, month, big, POS } from '../lib/fmt.js'
-  import { vivier } from '../lib/classements.js'
+  import { vivier, extremes } from '../lib/classements.js'
   import Carte from '../ui/Carte.svelte'
   import Info from '../ui/Info.svelte'
   import Hemi from '../ui/Hemi.svelte'
@@ -53,7 +53,7 @@
   <h2>À retenir</h2>
   <div class="facts">
     <a href="#/scrutins?serre=1"><b class="num">{int(m.serres)}</b><span>scrutins décidés à trois voix près ou moins</span></a>
-    <a href="#/groupes?a=LFI&b=RN"><b class="num">{pc(m.lfirn)}</b><span>des scrutins où LFI et RN ont pris la même position</span></a>
+    {#if gr}{const e = $derived(extremes(gr))}<a href="#/groupes?a={e.proches.a}&b={e.proches.b}"><b class="num">{pc(e.proches.v)}</b><span>de votes identiques entre {e.proches.a} et {e.proches.b}, les deux groupes les plus proches. Les plus éloignés, {e.loin.a} et {e.loin.b} : {pc(e.loin.v)}</span></a>{/if}
     <a href="#/palmares/fix"><b class="num">{int(m.fix)}</b><span>mises au point : des députés déclarent après coup avoir voulu voter autrement</span></a>
     <a href="#/palmares/contra"><b class="num">{int(m.contra)}</b><span>votes contre un amendement portant sa propre signature</span></a>
     {#if infl}<a href="#/influence"><b class="num">{int(infl.nq)}</b><span>séries de questions écrites quasi identiques déposées par plusieurs députés</span></a>{/if}
@@ -62,10 +62,10 @@
 </section>
 
 <section class="sect">
-  <h2>Meilleurs et pires</h2>
+  <h2>Classements</h2>
   <p>Députés en exercice ayant siégé pour au moins 1 000 scrutins, hors présidences et anciens ministres. Les congés maladie et maternité ne sont pas publiés : un mauvais rang peut avoir une bonne raison.</p>
-  <div class="cartes">{#each ['part', 'com', 'absownp', 'amdok'] as k}<Carte {k} {pool} />{/each}</div>
-  <p style="margin-top:14px"><a href="#/palmares">Tous les classements, députés et groupes</a></p>
+  <div class="cq"><div class="cartes">{#each ['part', 'com', 'absownp', 'contra', 'amdok'] as k}<Carte {k} {pool} />{/each}</div></div>
+  <p style="margin-top:14px"><a href="#/palmares">Tous les classements, députés et groupes</a>. Pas familier de l'Assemblée ? <a href="#/comprendre">Comprendre ce que mesurent ces chiffres</a></p>
 </section>
 
 <section class="sect grid side">
