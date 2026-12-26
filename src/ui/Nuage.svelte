@@ -5,6 +5,7 @@
   import { tip } from './tip.svelte.js'
   let { pts, a, b } = $props()
   let w = $state(640)
+  const bas = (t) => t[0].toLowerCase() + t.slice(1)
   const h = 380, L = 62, B = 34
   // Échelle logarithmique quand quelques valeurs écrasent toutes les autres.
   const axe = (v, lo, hi) => {
@@ -25,7 +26,7 @@
     <polyline points={ligne.map((p) => p.join(',')).join(' ')} />
   </svg>
 </div>
-<p class="note">Vertical : {VARS[b].s.toLowerCase()}{Y.log ? ' (échelle logarithmique)' : ''}. Horizontal : {VARS[a].s.toLowerCase()}{X.log ? ' (échelle logarithmique)' : ''}. Un point par député, à la couleur de son groupe. Trait noir : valeur médiane par tranche de députés.</p>
+<p class="note">Vertical : {bas(VARS[b].s)}{Y.log ? ' (échelle logarithmique)' : ''}. Horizontal : {bas(VARS[a].s)}{X.log ? ' (échelle logarithmique)' : ''}. Un point par député, à la couleur de son groupe. Trait noir : valeur médiane par tranche de députés.</p>
 <style>
   svg { display: block; } line { stroke: var(--line2); } text { font-size: 11.5px; fill: var(--ink2); } circle { fill-opacity: .55; stroke: #fff; stroke-width: .8; } circle:hover { fill-opacity: 1; } polyline { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; pointer-events: none; }
 </style>

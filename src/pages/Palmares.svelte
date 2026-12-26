@@ -42,7 +42,7 @@
   <p class="lead">{k ? m.d : 'Les classements, par député ou par groupe. Chaque carte dit comment la lire : meilleurs et pires, comportement à remarquer, ou simple statistique neutre.'}</p>
 </div>
 <div class="controls">
-  {#if k}<a class="btn" href="#/palmares{grp ? '?vue=groupes' : ''}">Tous les classements</a>{/if}
+  {#if k}<a class="btn" href="#/palmares{grp ? '?vue=groupes' : ''}">Tous les classements</a>{#if !grp}<a class="btn" href="#/cartes/{k}">Voir sur la carte</a>{/if}{/if}
   {#if !K[k]?.groupe}<div class="seg" role="group" aria-label="Qui classer"><button class={{ on: !grp }} aria-pressed={!grp} onclick={() => setQuery({ vue: '' })}>Députés</button><button class={{ on: grp }} aria-pressed={grp} onclick={() => setQuery({ vue: 'groupes' })}>Groupes</button></div>{/if}
   {#if k}<div class="seg" role="group" aria-label="Ordre"><button class={{ on: !envers }} aria-pressed={!envers} onclick={() => setQuery({ ordre: '' })}>{deux ? 'Meilleurs d’abord' : 'Du plus au moins'}</button><button class={{ on: envers }} aria-pressed={envers} onclick={() => setQuery({ ordre: 'pire' })}>{deux ? 'Pires d’abord' : 'Du moins au plus'}</button></div>{/if}
   {#if !grp}

@@ -10,6 +10,10 @@
   import { tip } from '../ui/tip.svelte.js'
   import Info from '../ui/Info.svelte'
   import { M } from '../lib/metrics.js'
+  import France from '../ui/France.svelte'
+  import { carte, zone, nomCirco } from '../lib/geo.js'
+  let geo = $state.raw(null); carte().then((c) => (geo = c)).catch(() => {})
+  const siege = Object.fromEntries(app.deps.filter((x) => x.actif).map((x) => [zone(x, 'circo'), x]))
   let d = $state(null), sc = $state(null); load('groupes').then((x) => (d = x)); scrutins().then((s) => (sc = s))
   let g = $derived(G[app.route.parts[1]] ? app.route.parts[1] : null), th = $derived(app.route.q.th ?? 'tout'), a = $derived(app.route.q.a ?? 'LFI'), b = $derived(app.route.q.b ?? 'RN')
   const cols = [['membres', 'Membres', int], ['femmes', 'Femmes', pc], ['age', 'Âge médian', int], ['part', 'Participation', pc], ['partsol', 'Votes importants', pc], ['com', 'Commission', pc], ['deleg', 'Délégations', pc], ['coh', 'Cohésion', pc], ['abst', 'Abstention', pc], ['gagne', 'Votes gagnants', pc], ['rate', 'Défaites évitables', int], ['dempart', 'Présence à ses scrutins', pc]]
@@ -53,7 +57,8 @@
   <div class="panel"><header><h3>Sort des amendements du groupe</h3></header><Bars rows={['Adoptés', 'Rejetés', 'Tombés', 'Retirés', 'Non soutenus', 'Irrecevables', 'En attente'].map((k, i) => ({ k, v: me.sorts[i] }))} f={int} lab="110px" /></div>
 </div>
 {#if me.rateex.length && sc}<section class="sect"><h2>Défaites évitables récentes</h2><p>{defs.rate}</p><div class="panel"><ul class="list">{#each me.rateex.toReversed() as n}{const s = $derived(sc.by[n])}<li class="row"><div><a href="#/scrutin/{n}">{s.t}</a> <span class="mut">{s.texte}, {day(s.d)}</span></div><span class="num">{s.p} à {s.c}</span></li>{/each}</ul></div></section>{/if}
+{#if geo}<section class="sect"><h2>Où sont élus ses députés</h2><div class="panel"><div class="fr"><France {geo} niveau="circo" fond={(id) => (siege[id]?.g === g ? G[g].c : '#dde3ec')} aide={(id) => { const x = siege[id]; return x ? { t: nomCirco(x), l: [`${x.n} (${x.g})`] } : { t: 'Siège vacant' } }} choisir={(id) => siege[id] && (location.hash = `/depute/${siege[id].id}`)} label="Circonscriptions du groupe {me.n}" /></div><p class="note"><a href="#/cartes/groupe?n=circo">Tous les groupes sur la carte</a></p></div></section>{/if}
 <section class="sect"><h2>Membres</h2><div class="panel"><div class="scroll"><table><thead><tr><th>Député</th><th class="r"><Mot k="part">Participation</Mot></th><th class="r"><Mot k="loy">Loyauté</Mot></th><th class="r"><Mot k="jours">Jours actifs</Mot></th><th class="r"><Mot k="amd">Amendements</Mot></th><th class="r"><Mot k="mots">Mots</Mot></th></tr></thead><tbody>{#each members as x}<tr><td><Dep id={x.id} /></td><td class="r">{pc(x.part)}</td><td class="r">{pc(x.loy)}</td><td class="r">{pc(x.jours)}</td><td class="r">{int(x.amd)}</td><td class="r">{int(x.mots)}</td></tr>{/each}</tbody></table></div></div></section>
 {/if}
-<style>svg { width: 100%; height: auto; } line { stroke: var(--line); } circle { stroke: var(--surface); stroke-width: 1.5; } a:hover circle { stroke: var(--ink); } text { font: 700 15px var(--text); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; pointer-events: none; }
+<style>.fr { max-width: 620px; margin: 0 auto; } svg { width: 100%; height: auto; } line { stroke: var(--line); } circle { stroke: var(--surface); stroke-width: 1.5; } a:hover circle { stroke: var(--ink); } text { font: 700 15px var(--text); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; pointer-events: none; }
   thead th { background: var(--sunk); } .cap { color: var(--page-ink2); font-size: .85rem; margin-top: 8px; max-width: none !important; } .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; } .keys div { display: grid; } .keys span { font-size: .82rem; color: var(--ink2); } .keys b { font-size: 1.4rem; } .voc { display: flex; flex-wrap: wrap; gap: 5px; } .voc span { background: var(--sunk); padding: 3px 8px; border-radius: 5px; font-size: .88rem; }</style>

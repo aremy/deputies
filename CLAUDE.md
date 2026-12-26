@@ -17,6 +17,8 @@ Pipeline Python (`pipeline/`) qui produit des JSON statiques, lus par un site Sv
 - Ne jamais publier les conjoints, les noms de collaborateurs ni les déclarations de patrimoine des parlementaires.
 - L'humour, léger, reste dans l'onglet Bizarreries (`src/pages/Bizarreries.svelte`) ; le reste du site est factuel. Chaque phénomène y est qualifié (gênant, rigolo, trompeur) avec sa réserve, sans insinuation d'illégalité. Les textes suivent les chiffres : rien d'écrit en dur.
 
+- Mesure d'audience : rien avant l'accord, et ne jamais envoyer le député, le groupe, le scrutin ou les mots cherchés (ils révèlent des opinions politiques). Toute nouvelle rubrique s'ajoute à `RUBRIQUES` dans `src/lib/audience.svelte.js` ; tout nouveau service tiers se déclare dans `src/pages/Confidentialite.svelte`.
+
 ## Interface
 
 - Tout indicateur, onglet ou en-tête chiffré a une aide au survol : définition et « Pourquoi c'est utile ». Textes dans `src/lib/metrics.js` (indicateurs individuels) et `src/lib/aide.js` (le reste), affichés avec `Info` ou `Mot`. Vérifier la définition dans `pipeline/`.

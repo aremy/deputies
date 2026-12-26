@@ -2,6 +2,7 @@
   import { app, scrutins, load } from '../lib/store.svelte.js'
   import { plain, day } from '../lib/fmt.js'
   import Gr from './Gr.svelte'
+  import { evenement } from '../lib/audience.svelte.js'
   let q = $state(''), sc = $state([]), sen = $state([]), sel = $state(0), dlg
   scrutins().then((s) => (sc = s.list))
   load('hatvp').then((h) => (sen = h.senateurs))
@@ -17,16 +18,18 @@
   $effect(() => { q; sel = 0 })
   $effect(() => { dlg.showModal() })
   const close = () => (app.search = false)
+  // On compte le type de résultat ouvert, jamais lequel ni les mots cherchés.
+  const suivi = (h) => evenement('recherche_aboutie', { resultat: h.split('/')[1] })
   function key(e) {
     if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, res.length - 1); e.preventDefault() }
     if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); e.preventDefault() }
-    if (e.key === 'Enter' && res[sel]) { location.hash = res[sel].h; close() }
+    if (e.key === 'Enter' && res[sel]) { suivi(res[sel].h); location.hash = res[sel].h; close() }
   }
 </script>
 <dialog bind:this={dlg} onclose={close} onclick={(e) => e.target === dlg && close()} aria-label="Recherche">
   <input type="search" bind:value={q} onkeydown={key} placeholder="Un nom, un département, un texte de loi…" aria-label="Rechercher" />
   <ul>
-    {#each res as r, i}<li><a class={{ on: i === sel }} href={r.h} onclick={close}><span>{r.t}{#if r.g}&ensp;<Gr g={r.g} />{/if}</span><small>{r.s}</small></a></li>{/each}
+    {#each res as r, i}<li><a class={{ on: i === sel }} href={r.h} onclick={() => { suivi(r.h); close() }}><span>{r.t}{#if r.g}&ensp;<Gr g={r.g} />{/if}</span><small>{r.s}</small></a></li>{/each}
     {#if q.length > 1 && !res.length}<li class="no">Aucun résultat. Essayez un nom de famille ou un mot du titre d'un texte.</li>{/if}
   </ul>
 </dialog>

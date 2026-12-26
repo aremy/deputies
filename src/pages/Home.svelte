@@ -65,7 +65,7 @@
   <h2>Classements</h2>
   <p>Députés en exercice ayant siégé pour au moins 1 000 scrutins, hors présidences et anciens ministres. Les congés maladie et maternité ne sont pas publiés : un mauvais rang peut avoir une bonne raison.</p>
   <div class="cq"><div class="cartes">{#each ['part', 'com', 'absownp', 'contra', 'amdok'] as k}<Carte {k} {pool} />{/each}</div></div>
-  <p style="margin-top:14px"><a href="#/palmares">Tous les classements, députés et groupes</a>. Pas familier de l'Assemblée ? <a href="#/comprendre">Comprendre ce que mesurent ces chiffres</a></p>
+  <p style="margin-top:14px"><a href="#/palmares">Tous les classements, députés et groupes</a>, ou <a href="#/cartes/part">les mêmes chiffres sur la carte de France</a>. Pas familier de l'Assemblée ? <a href="#/comprendre">Comprendre ce que mesurent ces chiffres</a></p>
 </section>
 
 <section class="sect grid side">

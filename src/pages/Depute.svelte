@@ -11,6 +11,7 @@
   import Interets from '../ui/Interets.svelte'
   import { tip } from '../ui/tip.svelte.js'
   import Info from '../ui/Info.svelte'
+  import Situer from '../ui/Situer.svelte'
   let id = $derived(app.route.parts[1]), x = $derived(byId[id]), d = $state(null), sc = $state(null), err = $state(false)
   scrutins().then((s) => (sc = s))
   $effect(() => { const u = id; d = null; err = false; load(`depute/${u}`).then((r) => { if (u === id) d = r }).catch(() => (err = true)) })
@@ -56,6 +57,8 @@
       <div class="gauge">{#if d.rangs[k]}<i style="left:{100 * (1 - (d.rangs[k][0] - 1) / Math.max(1, d.rangs[k][1] - 1))}%"></i>{/if}</div><small>{d.rangs[k] ? `${d.rangs[k][0]}${d.rangs[k][0] === 1 ? 'er' : 'e'} sur ${d.rangs[k][1]}` : 'Non classé'}</small></div>
   {/each}
 </div>
+
+<div class="ou"><Situer {x} /></div>
 
 <section class="sect"><h2>Présence <Info a="Présence" /></h2>
   <div class="grid g2">
@@ -124,6 +127,7 @@
 {:else}<p style="padding:40px 0">Chargement de la fiche…</p>{/if}
 {/if}
 <style>
+  .ou { margin-top: 16px; }
   .id { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 24px; padding: 34px 0 16px; align-items: start; } .id img { width: 128px; height: 160px; object-fit: cover; border-radius: 8px; background: var(--page-line); } .id > div { display: grid; gap: 8px; } .meta { display: flex; gap: 8px; align-items: center; } .act { justify-items: end; }
   .warn { font-size: .88rem; border-left: 3px solid var(--page-link); padding-left: 10px; } .bio { font: 560 1.25rem/1.4 var(--disp); margin: 6px 0 20px; max-width: 60ch; }
   .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 22px; } .keys > div { display: grid; align-content: end; gap: 1px; } .keys span { font-size: .82rem; color: var(--ink2); line-height: 1.25; } .keys b { font-size: 1.4rem; } .keys small { font-size: .76rem; color: var(--ink2); }

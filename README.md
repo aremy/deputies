@@ -1,6 +1,6 @@
 # Hémicycle
 
-Explorer l'activité de l'Assemblée nationale (17e législature) : palmarès des députés et des groupes, fiches, scrutins, débats, un onglet **Bizarreries** (phénomènes étonnants, corrélations douteuses) et une page **Comprendre** sur le travail de l'Assemblée.
+Explorer l'activité de l'Assemblée nationale (17e législature) : palmarès des députés et des groupes, cartes de France, fiches, scrutins, débats, un onglet **Bizarreries** (phénomènes étonnants, corrélations douteuses) et une page **Comprendre** sur le travail de l'Assemblée.
 
 Votes, présence, commissions, amendements, questions, comptes rendus de séance, liens entre députés, déclarations d'intérêts HATVP (députés et sénateurs) et projections.
 
@@ -35,6 +35,7 @@ npm run dev
 | `pipeline/hatvp.py` | déclarations d'intérêts |
 | `pipeline/projections.py` | habitudes de vote et test à l'aveugle |
 | `pipeline/build.py` | assemble tout dans `public/data` |
+| `outils/carte.mjs` | fabrique `public/geo/carte.json`, le fond de carte (versionné, à refaire si le découpage change) |
 | `src/` | site Svelte ; définitions dans `src/lib/metrics.js` et `aide.js`, sens des classements dans `classements.js`, verdicts statistiques dans `correlations.js` |
 
 ## Qualité du code Python
@@ -46,6 +47,18 @@ uv run pre-commit run --all-files
 ```
 
 Dependabot propose chaque semaine les mises à jour uv, npm et GitHub Actions. Rien n'est fusionné automatiquement, car toute fusion dans `main` republie le site.
+
+## Mesure d'audience
+
+Google Analytics 4, seulement après accord du visiteur (`src/lib/audience.svelte.js`). Sans identifiant `G-…`, il n'y a ni mesure ni bandeau. Dans GA4 : un flux propre à ce site, *mesures améliorées* désactivées (elles enverraient l'adresse des fiches ouvertes), Google Signals désactivé. L'identifiant va dans `ID`, en tête de ce fichier (ou `VITE_GA_ID` au moment du build).
+
+| Événement | Paramètre (dimension personnalisée, portée événement) |
+|---|---|
+| `page_view` | `rubrique`, `indicateur` |
+| `reglage_choisi` | `reglage` |
+| `recherche_ouverte`, `recherche_aboutie` | `resultat` (type de page ouverte) |
+| `source_consultee` | `site` |
+| `lecture_complete` | aucun |
 
 ## Mise à jour chaque nuit
 
