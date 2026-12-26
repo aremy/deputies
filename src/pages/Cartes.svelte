@@ -76,7 +76,7 @@
         <ul class="list dl">{#each choisie.deps.toSorted((a, b) => (val.get(b.id) ?? -1e9) - (val.get(a.id) ?? -1e9)) as x (x.id)}<li class="row"><Dep id={x.id} />{#if !couleur}<span class="num">{f(val.get(x.id))}</span>{/if}</li>{/each}</ul>
       {:else if couleur}<p class="note">Touchez une zone sur la carte pour voir ses députés.</p>
       {:else}<p class="note">Touchez une zone sur la carte, ou partez des extrêmes :</p>
-        {#each [['Les plus élevés', l.filter((z) => z.v != null).slice(0, 4)], ['Les plus bas', l.filter((z) => z.v != null).slice(-4).toReversed()]] as [t, r]}<h4>{t}</h4><ul class="list">{#each r as z (z.id)}<li class="row"><button class="lien" onclick={() => choisir(z.id)}>{z.nom}{#if n !== 'circo'} <span class="mut">({z.n} député{s(z.n)})</span>{/if}</button><span class="num">{f(z.v)}</span></li>{/each}</ul>{/each}{/if}</div>
+        {#each [['Les plus élevés', l.filter((z) => z.v != null).slice(0, 4)], ['Les plus bas', l.filter((z) => z.v != null).slice(-4).toReversed()]] as [t, r]}<h4>{t}</h4><ul class="list">{#each r as z (z.id)}<li class="row"><button class="lien" onclick={() => choisir(z.id)}>{z.nom}{#if n !== 'circo'}&nbsp;<span class="mut">({z.n} député{s(z.n)})</span>{/if}</button><span class="num">{f(z.v)}</span></li>{/each}</ul>{/each}{/if}</div>
   </div>
 </div>
 

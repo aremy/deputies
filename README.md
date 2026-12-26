@@ -50,7 +50,7 @@ Dependabot propose chaque semaine les mises à jour uv, npm et GitHub Actions. R
 
 ## Mesure d'audience
 
-Google Analytics 4, seulement après accord du visiteur (`src/lib/audience.svelte.js`). Sans identifiant `G-…`, il n'y a ni mesure ni bandeau. Dans GA4 : un flux propre à ce site, *mesures améliorées* désactivées (elles enverraient l'adresse des fiches ouvertes), Google Signals désactivé. L'identifiant va dans `ID`, en tête de ce fichier (ou `VITE_GA_ID` au moment du build).
+Google Analytics 4, seulement après accord du visiteur (`src/lib/audience.svelte.js`). Sans identifiant `G-…`, il n'y a ni mesure ni bandeau. Dans GA4 : un flux propre à ce site, *mesures améliorées* désactivées de préférence (doublons ; le code les empêche déjà de voir les liens sortants), Google Signals désactivé. L'identifiant va dans `ID`, en tête de ce fichier (ou `VITE_GA_ID` au moment du build).
 
 | Événement | Paramètre (dimension personnalisée, portée événement) |
 |---|---|

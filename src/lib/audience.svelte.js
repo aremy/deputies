@@ -7,7 +7,7 @@ import { app } from './store.svelte.js'
 import { K } from './classements.js'
 
 // Identifiant du flux GA4 de ce site (« G-… »). Vide : aucune mesure, et aucun bandeau.
-export const ID = import.meta.env.VITE_GA_ID || ''
+export const ID = import.meta.env.VITE_GA_ID || 'G-J273SWPCGX'
 const CLE = 'hemicycle-audience', SIX_MOIS = 182 * 864e5, TREIZE_MOIS = 395 * 86400
 
 function lire() {
@@ -23,9 +23,10 @@ function demarrer() {
   pret = true
   window.dataLayer = window.dataLayer || []
   gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
+  // Avant 'js' : le script de Google démarre à cette commande, et ignore les réglages donnés ensuite.
+  gtag('set', { ...lieu(), page_referrer: provenance(), send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: TREIZE_MOIS, cookie_update: false, cookie_path: location.pathname })
   gtag('js', new Date())
-  gtag('set', { ...lieu(), page_referrer: provenance() })
-  gtag('config', ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: TREIZE_MOIS, cookie_update: false, cookie_path: location.pathname })
+  gtag('config', ID)
   const s = document.createElement('script')
   s.async = true
   s.src = `https://www.googletagmanager.com/gtag/js?id=${ID}`
@@ -88,8 +89,11 @@ export function lecture() {
   vus.add(cle); evenement('lecture_complete')
 }
 export const evenement = (nom, d = {}) => { if (actif()) gtag('event', nom, d) }
-/** Clic vers un site officiel : on note le site, jamais la page ouverte. */
+/** Clic vers un site officiel : on note le site, jamais la page ouverte. Appelé en premier (capture), il cache le clic
+ *  au script de Google, dont les « mesures améliorées » enverraient l'adresse complète, donc le député consulté. */
 export function lienSortant(e) {
   const a = e.target.closest?.('a[href^="http"]')
-  if (a && a.hostname !== location.hostname) evenement('source_consultee', { site: a.hostname })
+  if (!actif() || !a || a.hostname === location.hostname) return
+  e.stopImmediatePropagation()
+  evenement('source_consultee', { site: a.hostname })
 }

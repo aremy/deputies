@@ -34,7 +34,7 @@
   }
 </script>
 
-<svelte:window onkeydown={key} onclick={lienSortant} onscrollend={lecture} />
+<svelte:window onkeydown={key} onclickcapture={lienSortant} onauxclickcapture={lienSortant} onscrollend={lecture} />
 <a class="skip" href="#contenu" onclick={(e) => { e.preventDefault(); document.getElementById('contenu').focus() }}>Aller au contenu</a>
 <header class="top">
   <div class="in">
@@ -87,7 +87,7 @@
   kbd { font: inherit; opacity: .7; padding-left: 4px; }
   .burger { display: none; background: none; border: 0; padding: 6px; }
   footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--page-line); color: var(--page-ink2); font-size: .85rem; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .pied { display: flex; flex-wrap: wrap; gap: 6px 18px; } .pied button { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+  .pied { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 6px 18px; } .pied button { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
   .wait { padding: 60px 0; color: var(--page-ink2); }
   main:focus { outline: none; }
   @media (max-width: 1290px) {
