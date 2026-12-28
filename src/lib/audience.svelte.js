@@ -7,7 +7,7 @@ import { app } from './store.svelte.js'
 import { K } from './classements.js'
 
 // Identifiant du flux GA4 de ce site (« G-… »). Vide : aucune mesure, et aucun bandeau.
-export const ID = import.meta.env.VITE_GA_ID || 'G-J273SWPCGX'
+export const ID = import.meta.env.VITE_GA_ID || 'G-VG0DMQCCRQ'
 const CLE = 'hemicycle-audience', SIX_MOIS = 182 * 864e5, TREIZE_MOIS = 395 * 86400
 
 function lire() {
