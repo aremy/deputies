@@ -19,7 +19,7 @@
   $effect(() => { dlg.showModal() })
   const close = () => (app.search = false)
   // On compte le type de résultat ouvert, jamais lequel ni les mots cherchés.
-  const suivi = (h) => evenement('recherche_aboutie', { resultat: h.split('/')[1] })
+  const suivi = (h) => evenement('search_result_opened', { search_result_type: h.split('/')[1] })
   function key(e) {
     if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, res.length - 1); e.preventDefault() }
     if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); e.preventDefault() }

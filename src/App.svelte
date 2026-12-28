@@ -28,7 +28,7 @@
   $effect(() => { if (page === 'roast') location.replace('#/bizarreries') })
   $effect(mesurer)
   $effect(reglages)
-  $effect(() => { if (app.search) evenement('recherche_ouverte') })
+  $effect(() => { if (app.search) evenement('search_opened') })
   function key(e) {
     if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); app.search = true }
   }

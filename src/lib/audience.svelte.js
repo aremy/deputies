@@ -68,7 +68,7 @@ export function page() {
   derniere = r
   gtag('set', lieu())
   const [, nom, indicateur] = r.split('/')
-  gtag('event', 'page_view', { rubrique: nom || 'accueil', ...(indicateur && { indicateur }) })
+  gtag('event', 'page_view', { section: nom || 'accueil', ...(indicateur && { metric: indicateur }) })
 }
 // Réglages d'affichage suivis : seulement ces valeurs-là, jamais un groupe, un lieu ou un texte saisi.
 const REGLAGES = { n: ['decoupage', { circo: 'circonscriptions', dep: 'departements', reg: 'regions' }], e: ['valeur', { 1: 'ecart_au_groupe' }], vue: ['classement', { groupes: 'groupes' }], ordre: ['ordre', { pire: 'inverse' }] }
@@ -79,14 +79,14 @@ export function reglages() {
   if (!actif()) return
   for (const [k, [nom, valeurs]] of Object.entries(REGLAGES)) {
     const valeur = valeurs[q[k]], cle = `${r} ${nom} ${valeur}`
-    if (valeur && !vus.has(cle)) { vus.add(cle); evenement('reglage_choisi', { reglage: `${nom} : ${valeur}` }) }
+    if (valeur && !vus.has(cle)) { vus.add(cle); evenement('setting_chosen', { setting: `${nom} : ${valeur}` }) }
   }
 }
 /** Bas de page atteint, une fois par rubrique et par visite. */
 export function lecture() {
   const cle = `lu ${derniere}`
   if (!actif() || vus.has(cle) || scrollY < 400 || scrollY + innerHeight < document.documentElement.scrollHeight - 250) return
-  vus.add(cle); evenement('lecture_complete')
+  vus.add(cle); evenement('reading_completed')
 }
 export const evenement = (nom, d = {}) => { if (actif()) gtag('event', nom, d) }
 /** Clic vers un site officiel : on note le site, jamais la page ouverte. Appelé en premier (capture), il cache le clic
@@ -95,5 +95,5 @@ export function lienSortant(e) {
   const a = e.target.closest?.('a[href^="http"]')
   if (!actif() || !a || a.hostname === location.hostname) return
   e.stopImmediatePropagation()
-  evenement('source_consultee', { site: a.hostname })
+  evenement('external_link_opened', { external_site: a.hostname })
 }

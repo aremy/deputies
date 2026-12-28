@@ -50,15 +50,15 @@ Dependabot propose chaque semaine les mises à jour uv, npm et GitHub Actions. R
 
 ## Mesure d'audience
 
-Google Analytics 4, seulement après accord du visiteur (`src/lib/audience.svelte.js`). Sans identifiant `G-…`, il n'y a ni mesure ni bandeau. Dans GA4 : un flux propre à ce site, *mesures améliorées* désactivées de préférence (doublons ; le code les empêche déjà de voir les liens sortants), Google Signals désactivé. L'identifiant va dans `ID`, en tête de ce fichier (ou `VITE_GA_ID` au moment du build).
+Google Analytics 4, seulement après accord du visiteur (`src/lib/audience.svelte.js`). Sans identifiant `G-…`, il n'y a ni mesure ni bandeau. Dans GA4 : le flux commun aux sites de `aremy.github.io` (le chemin les distingue), *mesures améliorées* désactivées de préférence (doublons ; le code les empêche déjà de voir les liens sortants), Google Signals désactivé. L'identifiant va dans `ID`, en tête de ce fichier (ou `VITE_GA_ID` au moment du build).
 
 | Événement | Paramètre (dimension personnalisée, portée événement) |
 |---|---|
-| `page_view` | `rubrique`, `indicateur` |
-| `reglage_choisi` | `reglage` |
-| `recherche_ouverte`, `recherche_aboutie` | `resultat` (type de page ouverte) |
-| `source_consultee` | `site` |
-| `lecture_complete` | aucun |
+| `page_view` | `section`, `metric` |
+| `setting_chosen` | `setting` |
+| `search_opened`, `search_result_opened` | `search_result_type` (type de page ouverte) |
+| `external_link_opened` | `external_site` |
+| `reading_completed` | aucun |
 
 ## Mise à jour chaque nuit
 
