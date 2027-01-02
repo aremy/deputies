@@ -29,6 +29,9 @@
   <p>Fréquences passées des positions de chaque groupe selon l'auteur du texte, la nature du vote et le thème. Aucune information sur l'actualité, les négociations ou le contenu du texte. La fiabilité est mesurée sur des mois que le modèle n'a pas vus.</p>
   <h2>Thèmes</h2>
   <p>Attribués automatiquement d'après les mots du titre. Un texte n'a qu'un thème, et il arrive que ce ne soit pas le meilleur.</p>
+  <h2>Argent public</h2>
+  <p>La rubrique <a href="#/budget">Budget</a> utilise les comptes nationaux d'Eurostat et de l'Insee, qui additionnent État, Sécurité sociale et collectivités selon des règles communes à toute l'Europe. Ces règles diffèrent de celles du budget voté : les deux totaux ne se comparent pas directement.</p>
+  <ul><li>Les impôts ne sont en général pas réservés à une dépense. « À quoi sert cet impôt » est donc un calcul au prorata : chaque caisse est supposée dépenser toutes ses recettes de la même façon, versements aux autres caisses compris. Il ne tient pas compte des rares recettes affectées.</li><li>La CSG et la CRDS sont attribuées en entier à la Sécurité sociale. Les versements croisés entre deux caisses sont ramenés à leur solde.</li><li>Recettes et dépenses viennent de publications de dates différentes : les deux côtés peuvent s'écarter de moins de 1 %.</li><li>Les lignes d'impôts de l'Insee ne recoupent pas toujours les catégories européennes. L'écart est affiché, parfois en négatif, sous « Autres et écarts de classement ».</li><li>Ces comptes sont annuels. Ils sont mis à jour à la main, pas chaque nuit.</li></ul>
   <h2>Toutes les définitions</h2>
   <table><tbody>{#each Object.values(M) as m}<tr><td><b>{m.s}</b></td><td>{m.d}<br /><span class="mut">{m.w}</span></td></tr>{/each}</tbody></table>
 </div>

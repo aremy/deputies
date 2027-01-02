@@ -4,7 +4,7 @@
   let { x, series, f = (v) => v, min = 0, max = null, h = 190, fx = (s) => s } = $props()
   let w = $state(600), hover = $state(-1)
   const L = 40, B = 24, TP = 10
-  let R = $derived(series.length > 1 ? 14 + 6.6 * Math.max(...series.map((s) => s.n.length)) : 12)
+  let R = $derived(series.length > 1 ? 14 + 6.6 * Math.max(...series.map((s) => s.n.length)) : 17)
   let top = $derived(max ?? (Math.max(...series.flatMap((s) => s.v.filter((v) => v != null))) * 1.08 || 1))
   let X = $derived((i) => L + (i * (w - L - R)) / Math.max(1, x.length - 1))
   let Y = $derived((v) => TP + (h - TP - B) * (1 - (v - min) / (top - min)))

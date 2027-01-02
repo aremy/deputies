@@ -14,7 +14,7 @@
     liens: () => import('./pages/Liens.svelte'), debats: () => import('./pages/Debats.svelte'), influence: () => import('./pages/Influence.svelte'),
     interets: () => import('./pages/Interets.svelte'), senateur: () => import('./pages/Senateur.svelte'), projections: () => import('./pages/Projections.svelte'),
     palmares: () => import('./pages/Palmares.svelte'), bizarreries: () => import('./pages/Bizarreries.svelte'), comprendre: () => import('./pages/Comprendre.svelte'), textes: () => import('./pages/Textes.svelte'), methode: () => import('./pages/Methode.svelte'),
-    cartes: () => import('./pages/Cartes.svelte'), confidentialite: () => import('./pages/Confidentialite.svelte'),
+    cartes: () => import('./pages/Cartes.svelte'), confidentialite: () => import('./pages/Confidentialite.svelte'), budget: () => import('./pages/Budget.svelte'),
   }
   const nav = [
     ['palmares', 'Palmarès'], ['cartes', 'Cartes'], ['deputes', 'Députés'], ['groupes', 'Groupes'], ['scrutins', 'Scrutins'], ['textes', 'Textes'],
@@ -45,6 +45,7 @@
     <nav class={{ open }} aria-label="Rubriques">
       {#each nav as [k, s]}<a href="#/{k}" aria-current={page === k || (k === 'deputes' && (page === 'depute' || page === 'duel')) || (k === 'scrutins' && page === 'scrutin') ? 'page' : undefined}>{s}</a>{/each}
     </nav>
+    <a class="bud" href="#/budget" aria-current={page === 'budget' ? 'page' : undefined} title="Où va l'argent public"><svg viewBox="0 0 16 14" width="15" height="13" aria-hidden="true"><path d="M0 1h5v3H0zM0 6h5v2H0zM0 10h5v3H0zM11 1h5v6h-5zM11 9h5v4h-5z" fill="currentColor" /><path d="M5 2.5c3 0 3 1.5 6 1.5M5 7c3 0 3-1.5 6-1.5M5 11.5c3 0 3-.5 6-.5" fill="none" stroke="currentColor" opacity=".55" /></svg>Budget</a>
     <button class="find" onclick={() => (app.search = true)} aria-label="Chercher un député ou un scrutin">Chercher <kbd>/</kbd></button>
     <button class="burger" aria-expanded={open} aria-label="Menu" onclick={() => (open = !open)}>{open ? 'Fermer' : 'Menu'}</button>
   </div>
@@ -78,11 +79,13 @@
 <style>
   .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: #fff; color: #18233f; padding: 8px; z-index: 50; }
   .top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--page-line); transition: background .35s; }
-  .in { max-width: 1320px; margin: 0 auto; padding: 9px 24px; display: flex; align-items: center; gap: 16px; }
+  .in { max-width: 1320px; margin: 0 auto; padding: 9px 24px; display: flex; align-items: center; gap: 12px; }
   .logo { font: 700 1.2rem var(--disp); text-decoration: none; display: flex; gap: 8px; align-items: center; color: var(--page-link); }
   nav { display: flex; gap: 1px; flex: 1; min-width: 0; }
-  nav a { text-decoration: none; padding: 6px 7px; font-size: .87rem; border-radius: 5px; color: var(--page-ink2); white-space: nowrap; }
+  nav a { text-decoration: none; padding: 6px 6px; font-size: .87rem; border-radius: 5px; color: var(--page-ink2); white-space: nowrap; }
   nav a:hover { color: var(--page-ink); } nav a[aria-current] { color: var(--page-ink); font-weight: 650; box-shadow: inset 0 -2px var(--page-link); border-radius: 0; }
+  .bud { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; font-size: .87rem; font-weight: 600; padding: 5px 10px; border-radius: 6px; color: var(--page-link); background: color-mix(in srgb, var(--page-link) 9%, transparent); }
+  .bud:hover, .bud[aria-current] { background: color-mix(in srgb, var(--page-link) 18%, transparent); }
   .find { background: none; border: 1px solid var(--page-line); border-radius: 6px; padding: 5px 9px; font-size: .85rem; color: var(--page-ink2); white-space: nowrap; }
   kbd { font: inherit; opacity: .7; padding-left: 4px; }
   .burger { display: none; background: none; border: 0; padding: 6px; }
@@ -90,9 +93,11 @@
   .pied { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 6px 18px; } .pied button { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
   .wait { padding: 60px 0; color: var(--page-ink2); }
   main:focus { outline: none; }
-  @media (max-width: 1290px) {
+  @media (max-width: 1310px) {
     .in { flex-wrap: wrap; padding: 9px 14px; gap: 10px; } .logo { margin-right: auto; } .burger { display: block; }
     nav { display: none; flex-basis: 100%; order: 9; flex-wrap: wrap; } nav.open { display: flex; } nav a { padding: 9px 12px; }
     kbd { display: none; }
   }
+  @media (max-width: 480px) { .in { gap: 6px; } .bud { padding: 5px 8px; } .bud svg { display: none; } .find { padding: 5px 7px; } .burger { padding: 6px 2px; } }
+  @media (max-width: 370px) { .logo svg { display: none; } }
 </style>

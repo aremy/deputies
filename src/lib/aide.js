@@ -95,6 +95,22 @@ export const A = {
   aveugle: a("Fiabilité à l'aveugle", "Le modèle n'apprend que sur les mois passés, puis on compare ses réponses aux votes suivants.", "Dit honnêtement à quel point s'y fier, face à une réponse toute faite."),
   previsibilite: a('Prévisibilité', "Part des positions du groupe bien anticipées d'après ses habitudes.", "Un groupe prévisible a une ligne stable. Un groupe imprévisible peut faire basculer un vote."),
   confiance: a('Confiance annoncée', "Quand le modèle se dit sûr à 80 %, il devrait avoir raison environ 8 fois sur 10.", 'Vérifie que le modèle sait reconnaître ses propres doutes.'),
+
+  // Budget
+  depublique: a('Dépenses publiques', "Tout ce que dépensent l'État, la Sécurité sociale et les collectivités, sans compter deux fois ce qu'ils se versent entre eux.", "L'État seul n'en gère qu'une partie : regarder son budget ne suffit pas."),
+  recpublique: a('Recettes publiques', "Impôts, cotisations, ventes et autres revenus des administrations. L'emprunt n'est pas une recette.", "Comparées aux dépenses, elles disent si le pays vit à crédit."),
+  deficit: a('Déficit', "Dépenses moins recettes sur l'année. Il est couvert par l'emprunt.", "Chaque déficit s'ajoute à la dette et aux intérêts des années suivantes."),
+  dette: a('Dette publique', "Total emprunté par les administrations et non encore remboursé, en fin d'année.", "À ne pas confondre avec le déficit, qui ne porte que sur un an."),
+  unite: a('Unité', "Le même montant, rapporté à des repères différents. Passez sur chaque choix pour savoir à quoi il sert.", "Un milliard ne dit pas grand-chose seul. Un pourcentage ou un montant par habitant le rend comparable."),
+  fluxbudget: a('Du prélèvement à la dépense', "À gauche, qui paie. Au centre, la caisse qui encaisse et dépense. À droite, l'usage. L'épaisseur suit le montant.", "Montre qu'un même impôt peut alimenter plusieurs caisses, et que les caisses se financent entre elles."),
+  prorata: a('Calcul au prorata', "Sauf exception, un impôt n'est pas réservé à une dépense. Chaque recette est donc répartie comme les dépenses de la caisse qui la reçoit, versements entre caisses compris.", "Donne un ordre de grandeur honnête de « à quoi sert mon impôt ». Ce n'est pas un suivi comptable."),
+  caisse: a('Qui dépense', "La caisse qui paie le destinataire final. Une aide de l'État à une commune est comptée là où la commune la dépense.", "Dit à qui demander des comptes."),
+  naturedep: a('Sous quelle forme', "Nature de la dépense : argent versé aux ménages, salaires, achats, investissement, etc.", "Deux politiques de même coût peuvent consister à verser des aides ou à employer des agents."),
+  comparaison: a('Ailleurs en Europe', "Même dépense dans d'autres pays, en part du PIB, selon la même nomenclature.", "Un écart peut venir de l'organisation : une retraite privée n'apparaît pas dans les dépenses publiques."),
+  evolbudget: a('Évolution', "Le même poste, année par année, dans l'unité choisie.", "En part du PIB, une hausse peut aussi venir d'un PIB qui recule, comme en 2009 ou en 2020."),
+  creditsetat: a("Budget de l'État", "Crédits par mission, programme et action : exécutés en 2024, votés pour 2025, demandés pour 2026 dans le projet de loi de finances.", "C'est ce que les députés votent chaque automne."),
+  niches: a('Niches fiscales', "Réductions et exonérations d'impôt. L'État renonce à une recette au lieu de verser une aide.", "Elles n'apparaissent pas dans les crédits votés, alors qu'elles coûtent autant qu'une dépense."),
+  pointspib: a('Points de PIB', "Différence entre deux pourcentages du PIB. De 10 % à 12 %, la hausse est de 2 points.", "Montre ce qui a pris ou perdu du poids, sans l'effet de l'inflation."),
 }
 export const SORT = { 'adopté': 'adopte', 'rejeté': 'rejete', 'tombé': 'tombe', 'retiré': 'retire', 'non soutenu': 'nonsoutenu', irrecevable: 'irrecevable', 'en attente': 'attente' }
 // Libellé d'un sort d'amendement, au singulier ou au pluriel → sa définition.

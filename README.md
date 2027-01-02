@@ -2,7 +2,7 @@
 
 Explorer l'activité de l'Assemblée nationale (17e législature) : palmarès des députés et des groupes, cartes de France, fiches, scrutins, débats, un onglet **Bizarreries** (phénomènes étonnants, corrélations douteuses) et une page **Comprendre** sur le travail de l'Assemblée.
 
-Votes, présence, commissions, amendements, questions, comptes rendus de séance, liens entre députés, déclarations d'intérêts HATVP (députés et sénateurs) et projections.
+Votes, présence, commissions, amendements, questions, comptes rendus de séance, liens entre députés, déclarations d'intérêts HATVP (députés et sénateurs) et projections. Une rubrique à part, **Budget**, relie recettes et dépenses publiques.
 
 ## Lancer
 
@@ -36,6 +36,7 @@ npm run dev
 | `pipeline/projections.py` | habitudes de vote et test à l'aveugle |
 | `pipeline/build.py` | assemble tout dans `public/data` |
 | `outils/carte.mjs` | fabrique `public/geo/carte.json`, le fond de carte (versionné, à refaire si le découpage change) |
+| `outils/budget.py` | fabrique `public/budget/`, les comptes publics de la rubrique Budget (versionnés, annuels : `uv run outils/budget.py` après chaque publication de l'Insee ou du budget) |
 | `src/` | site Svelte ; définitions dans `src/lib/metrics.js` et `aide.js`, sens des classements dans `classements.js`, verdicts statistiques dans `correlations.js` |
 
 ## Qualité du code Python

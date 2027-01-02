@@ -46,7 +46,7 @@ export function choisir(choix) {
   if (choix === 'non') arreter()
 }
 
-const RUBRIQUES = new Set(['palmares', 'cartes', 'deputes', 'depute', 'duel', 'groupes', 'scrutins', 'scrutin', 'textes', 'debats', 'liens', 'influence', 'interets', 'senateur', 'projections', 'bizarreries', 'comprendre', 'methode', 'confidentialite'])
+const RUBRIQUES = new Set(['palmares', 'cartes', 'deputes', 'depute', 'duel', 'groupes', 'scrutins', 'scrutin', 'textes', 'debats', 'liens', 'influence', 'interets', 'senateur', 'projections', 'bizarreries', 'comprendre', 'methode', 'confidentialite', 'budget'])
 /** Rubrique vue, sans rien qui identifie une personne : '/depute', '/palmares/part'… */
 function rubrique() {
   const [r, k] = app.route.parts
