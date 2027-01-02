@@ -21,14 +21,16 @@ export function setQuery(q) {
 }
 
 const cache = new Map()
-export function load(name) {
-  if (!cache.has(name)) {
-    cache.set(name, fetch(`./data/${name}.json`).then((r) => {
+/** Lit un fichier de données ; dossier : « data » (Assemblée) ou « senat ». */
+export function load(name, dossier = 'data') {
+  const cle = `${dossier}/${name}`
+  if (!cache.has(cle)) {
+    cache.set(cle, fetch(`./${cle}.json`).then((r) => {
       if (!r.ok) throw new Error(`Le fichier ${name} est introuvable`)
       return r.json()
-    }).catch((e) => { cache.delete(name); throw e }))
+    }).catch((e) => { cache.delete(cle); throw e }))
   }
-  return cache.get(name)
+  return cache.get(cle)
 }
 
 export const G = {}      // sigle → { n, c, k, s }

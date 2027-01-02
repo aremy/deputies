@@ -1,19 +1,25 @@
 <script>
-  import { app, scrutins, load } from '../lib/store.svelte.js'
+  import { app, scrutins } from '../lib/store.svelte.js'
   import { plain, day } from '../lib/fmt.js'
   import Gr from './Gr.svelte'
   import { evenement } from '../lib/audience.svelte.js'
-  let q = $state(''), sc = $state([]), sen = $state([]), sel = $state(0), dlg
+  import { demarrer, S, scrutins as scrutinsSenat } from '../senat/senat.svelte.js'
+  // Dans la partie Sénat, sénateurs et scrutins du Sénat passent devant.
+  const senat = app.route.parts[0] === 'senat'
+  let q = $state(''), sc = $state.raw([]), ss = $state.raw([]), sel = $state(0), dlg
   scrutins().then((s) => (sc = s.list))
-  load('hatvp').then((h) => (sen = h.senateurs))
+  demarrer().catch(() => {})
+  if (senat) scrutinsSenat().then((s) => (ss = s.list)).catch(() => {})
   let res = $derived.by(() => {
     const w = plain(q).split(' ').filter(Boolean)
     if (!w.length) return []
     const hit = (s) => { const p = plain(s); return w.every((x) => p.includes(x)) }
     const d = app.deps.filter((x) => hit(`${x.n} ${x.dep} ${x.ndep}`)).sort((a, b) => b.actif - a.actif).slice(0, 8).map((x) => ({ h: `#/depute/${x.id}`, t: x.n, g: x.g, s: `${x.dep} (${x.ndep})${x.actif ? '' : ', ne siège plus'}` }))
-    const e = sen.filter((x) => x[6] && hit(x[1])).slice(0, 3).map((x) => ({ h: `#/senateur/${x[0]}`, t: x[1], s: `Sénat, ${x[2]}, ${x[3]}` }))
+    const e = S.sen.filter((x) => hit(`${x.n} ${x.dep} ${x.ndep}`)).sort((a, b) => b.actif - a.actif).slice(0, senat ? 8 : 5).map((x) => ({ h: `#/senat/senateur/${x.id}`, t: x.n, g: x.g, s: `Sénat, ${x.dep}${x.actif ? '' : ', ne siège plus'}` }))
     const s = q.length > 2 ? sc.filter((x) => String(x.n) === q || hit(x.t + ' ' + x.texte)).slice(-6).reverse().map((x) => ({ h: `#/scrutin/${x.n}`, t: x.t, s: `Scrutin ${x.n}, ${day(x.d)}. ${x.texte}` })) : []
-    return [...d, ...e, ...s]
+    if (!senat) return [...d, ...e, ...s]
+    const t = q.length > 2 ? ss.filter((x) => hit(x.t + ' ' + x.nom)).slice(-6).reverse().map((x) => ({ h: `#/senat/scrutin/${x.id}`, t: x.t, s: `Sénat, ${day(x.d)}. ${x.nom}` })) : []
+    return [...e, ...t, ...d.slice(0, 4)]
   })
   $effect(() => { q; sel = 0 })
   $effect(() => { dlg.showModal() })

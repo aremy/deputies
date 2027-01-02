@@ -11,7 +11,7 @@
   const AI = { 4: 'participations', 5: 'lignes', 7: 'revenus', 9: 'mandats', 10: 'dirigeantes', 12: 'benevolat', 15: 'cotees' }
   const cols = [[4, 'Participations', eur], [5, 'Lignes', int], [7, 'Revenus annexes', eur], [9, 'Mandats électifs', int], [10, 'Fonctions dirigeantes', int], [12, 'Bénévolat', int], [15, 'Sociétés cotées', int]]
   let rows = $derived(d ? d.parl.filter((r) => (!q.ch || r[3] === q.ch) && (!q.g || r[2] === q.g) && plain(`${r[1]} ${r[6] ?? ''}`).includes(plain(q.q ?? ''))).toSorted((a, b) => b[tri] - a[tri]) : [])
-  const href = (id) => (id[0] === 'S' ? `#/senateur/${id.slice(1)}` : `#/depute/${id}`)
+  const href = (id) => (id[0] === 'S' ? `#/senat/senateur/${id.slice(1)}` : `#/depute/${id}`)
   let sg = $derived(d ? [...new Set(d.parl.filter((r) => r[3] === 'S').map((r) => r[2]))].sort() : [])
 </script>
 <div class="head"><h1>Intérêts déclarés</h1><p class="lead">Déclarations d'intérêts et d'activités des députés et sénateurs, publiées par la HATVP.</p></div>

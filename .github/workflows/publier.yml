@@ -1,7 +1,8 @@
-# Trois étapes découplées, chacune sautée si son résultat existe déjà en cache :
+# Quatre étapes découplées, chacune sautée si son résultat existe déjà en cache :
 #   - télécharger les archives brutes : chaque nuit, à la demande, ou si le cache est vide ;
 #   - calculer public/data : après un téléchargement, ou si le pipeline a changé ;
-#   - construire et publier le site : toujours. Un push qui ne touche que le site va droit ici.
+#   - calculer public/senat : à part, pour qu'une panne d'une assemblée ne bloque pas l'autre ;
+#   - construire et publier le site : toujours, avec les dernières données valides si un calcul a échoué. Un push qui ne touche que le site va droit ici.
 name: Publication
 on:
   schedule:
@@ -37,8 +38,8 @@ jobs:
         if: env.NEUF == 'false'
         with:
           path: public/data
-          key: donnees-${{ hashFiles('pipeline/*.py', 'uv.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: donnees-${{ hashFiles('pipeline/*.py', 'uv.lock') }}-
+          key: donnees-${{ hashFiles('pipeline/*.py', '!pipeline/senat*.py', 'uv.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: donnees-${{ hashFiles('pipeline/*.py', '!pipeline/senat*.py', 'uv.lock') }}-
       - uses: astral-sh/setup-uv@v10.4.2 # installe aussi le Python de .python-version
         if: steps.calcul.outputs.cache-matched-key == ''
         with: { enable-cache: true }
@@ -67,15 +68,48 @@ jobs:
         if: steps.calculer.outcome == 'success'
         with:
           path: public/data
-          key: donnees-${{ hashFiles('pipeline/*.py', 'uv.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: donnees-${{ hashFiles('pipeline/*.py', '!pipeline/senat*.py', 'uv.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
       - id: cle
         env:
           TROUVEE: ${{ steps.calcul.outputs.cache-matched-key }}
-          NOUVELLE: donnees-${{ hashFiles('pipeline/*.py', 'uv.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          NOUVELLE: donnees-${{ hashFiles('pipeline/*.py', '!pipeline/senat*.py', 'uv.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
         run: echo "cle=${TROUVEE:-$NOUVELLE}" >> "$GITHUB_OUTPUT"
 
+  senat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UV_LOCKED: 1
+      UV_NO_DEV: 1
+    outputs:
+      cle: ${{ steps.cle.outputs.cle }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: cle
+        run: echo "cle=senat-${{ hashFiles('pipeline/senat*.py', 'pipeline/amendements.py', 'pipeline/common.py') }}-" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: calcul
+        if: github.event_name == 'push'
+        with:
+          path: public/senat
+          key: ${{ steps.cle.outputs.cle }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.cle.outputs.cle }}
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: steps.calcul.outputs.cache-matched-key == ''
+        with: { enable-cache: true }
+      - name: Télécharger et calculer
+        id: calculer
+        if: steps.calcul.outputs.cache-matched-key == ''
+        run: uv run pipeline/senat.py
+      - uses: actions/cache/save@v6
+        if: steps.calculer.outcome == 'success'
+        with:
+          path: public/senat
+          key: ${{ steps.cle.outputs.cle }}${{ github.run_id }}-${{ github.run_attempt }}
+
   site:
-    needs: donnees
+    needs: [donnees, senat]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -92,7 +126,17 @@ jobs:
       - uses: actions/cache/restore@v6
         with:
           path: public/data
-          key: ${{ needs.donnees.outputs.cle }}
+          key: ${{ needs.donnees.outputs.cle || 'donnees-echec' }}
+          restore-keys: donnees-${{ hashFiles('pipeline/*.py', '!pipeline/senat*.py', 'uv.lock') }}-
+          fail-on-cache-miss: true
+      # « senat- » en dernier recours : des données d'une version précédente valent mieux qu'un site bloqué.
+      - uses: actions/cache/restore@v6
+        with:
+          path: public/senat
+          key: ${{ needs.senat.outputs.cle || 'senat-echec-' }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ needs.senat.outputs.cle || 'senat-' }}
+            senat-
           fail-on-cache-miss: true
       - run: npm ci
       - run: npm run build

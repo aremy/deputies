@@ -32,7 +32,8 @@
   let gr = $state(null), infl = $state(null), res = $state(null)
   load('groupes').then((x) => (gr = x)); load('influence').then((x) => (infl = x)); load('reseau').then((x) => (res = x))
   const pool = vivier()
-  let pub = $state.raw(null)
+  let pub = $state.raw(null), senat = $state.raw(null)
+  load('meta', 'senat').then((x) => (senat = x)).catch(() => {})
   comptes().then((x) => (pub = x)).catch(() => {})
 </script>
 
@@ -64,8 +65,15 @@
   </div>
 </section>
 
-{#if pub}
 <section class="sect">
+  <a class="argent" href="#/senat">
+    <div><h2>Et au Sénat ?</h2><p>{senat ? `${int(senat.scrutins)} scrutins, ${int(senat.amendements)} amendements` : 'Scrutins, amendements'} et les présences relevées : le même suivi pour les 348 sénateurs.</p></div>
+    {#if senat}<div class="barre" aria-hidden="true">{#each senat.taille as [g, n, c]}<span style="flex:{n}"><i style="background:{c}"></i>{n > 30 ? g : ''}</span>{/each}</div>{/if}
+  </a>
+</section>
+
+{#if pub}
+<section class="sect" style="margin-top:0">
   <a class="argent" href="#/budget">
     <div><h2>Et l'argent public ?</h2><p>{md(pub.dep[pub.i])} dépensés en {pub.an}. Suivez chaque impôt jusqu'à son usage, des retraites aux prisons.</p></div>
     <div class="barre" aria-hidden="true">{#each pub.flux.K as k (k)}<span style="flex:{pub.flux.F.reduce((a, f) => a + pub.depenses[f].c[k], 0)}"><i style="background:{CAISSES[k].c}"></i>{CAISSES[k].n}</span>{/each}</div>
@@ -99,7 +107,7 @@
   .res { font-size: .92rem; } .res ul { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; padding: 0; margin: 8px 0 0; } .res li { display: flex; align-items: center; gap: 6px; } .res i { width: 10px; height: 10px; border-radius: 50%; } .res i.o { border: 1.5px solid var(--hole); } .sm { color: var(--page-ink2); font-size: .87rem; }
   .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; column-gap: 30px; }
   .facts a { display: flex; gap: 14px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--page-line); text-decoration: none; } .facts b { font-size: 1.6rem; color: var(--page-link); min-width: 5.3rem; } .facts span { color: var(--page-ink2); font-size: .92rem; } .facts a:hover span { color: var(--page-ink); text-decoration: underline; }
-  .argent { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px 36px; align-items: center; padding: 18px 0; border-block: 1px solid var(--page-line); text-decoration: none; } .argent:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } .argent h2 { margin-bottom: 4px; } .argent p { color: var(--page-ink2); }
+  .argent { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px 36px; align-items: center; padding: 18px 0; border-block: 1px solid var(--page-line); text-decoration: none; } .sect + .sect > .argent { border-top: 0; } .argent:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } .argent h2 { margin-bottom: 4px; } .argent p { color: var(--page-ink2); }
   .barre { display: flex; gap: 2px; font-size: .82rem; color: var(--page-ink2); } .barre span { min-width: 0; } .barre i { display: block; height: 14px; margin-bottom: 5px; } .barre span:last-child i { border-radius: 0 4px 4px 0; }
   @media (max-width: 900px) { .argent { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: minmax(0, 1fr); } .hero { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 22px; } }
 </style>

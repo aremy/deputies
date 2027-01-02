@@ -22,7 +22,7 @@
   <p>Ce site ne mesure pas son audience et ne dépose aucun cookie.</p>
   {/if}
   <h2>Sans votre accord, qui voit quoi ?</h2>
-  <p>Comme pour tout site, votre adresse IP est transmise aux serveurs qui l'affichent : GitHub, qui héberge les pages, et l'Assemblée nationale, qui fournit les photos des députés.</p>
+  <p>Comme pour tout site, votre adresse IP est transmise aux serveurs qui l'affichent : GitHub, qui héberge les pages, l'Assemblée nationale et le Sénat, qui fournissent les photos des députés et des sénateurs.</p>
   <h2>Vos droits</h2>
   <p>Vous pouvez demander l'accès à vos données, leur effacement, ou vous opposer à leur usage, et retirer votre accord à tout moment. L'éditeur du site se joint par <a href="https://github.com/aremy/deputies/issues" target="_blank" rel="noopener">la page du projet sur GitHub</a>. Cette page est publique : n'y écrivez rien de personnel. Vous pouvez aussi saisir la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.</p>
   <h2>Données sur les parlementaires</h2>

@@ -1,7 +1,7 @@
 // Mesure d'audience (Google Analytics 4), conforme aux recommandations de la CNIL :
 //   - rien n'est chargé ni déposé avant un accord explicite ; refuser est aussi simple qu'accepter ;
 //   - le choix est redemandé après six mois et peut être retiré à tout moment ;
-//   - on n'envoie jamais quel député, groupe ou scrutin est consulté, ni ce qui est cherché :
+//   - on n'envoie jamais quel député, sénateur, groupe ou scrutin est consulté, ni ce qui est cherché :
 //     ces informations pourraient révéler des opinions politiques (article 9 du RGPD).
 import { app } from './store.svelte.js'
 import { K } from './classements.js'
@@ -46,12 +46,14 @@ export function choisir(choix) {
   if (choix === 'non') arreter()
 }
 
-const RUBRIQUES = new Set(['palmares', 'cartes', 'deputes', 'depute', 'duel', 'groupes', 'scrutins', 'scrutin', 'textes', 'debats', 'liens', 'influence', 'interets', 'senateur', 'projections', 'bizarreries', 'comprendre', 'methode', 'confidentialite', 'budget'])
+const RUBRIQUES = new Set(['palmares', 'cartes', 'deputes', 'depute', 'duel', 'groupes', 'scrutins', 'scrutin', 'textes', 'debats', 'liens', 'influence', 'interets', 'senat', 'projections', 'bizarreries', 'comprendre', 'methode', 'confidentialite', 'budget'])
+const SENAT = new Set(['palmares', 'cartes', 'senateurs', 'senateur', 'groupes', 'scrutins', 'scrutin', 'textes', 'texte', 'debats', 'questions', 'liens', 'influence', 'comprendre'])
 /** Rubrique vue, sans rien qui identifie une personne : '/depute', '/palmares/part'… */
 function rubrique() {
   const [r, k] = app.route.parts
   if (!r) return '/'
   if (!RUBRIQUES.has(r)) return '/introuvable'
+  if (r === 'senat') return k ? `/senat/${SENAT.has(k) ? k : 'introuvable'}` : '/senat'
   return `/${r}${/^(palmares|cartes)$/.test(r) && (K[k] || k === 'groupe') ? '/' + k : ''}`
 }
 const lieu = () => ({ page_location: location.origin + location.pathname.replace(/\/$/, '') + rubrique(), page_title: rubrique() })
@@ -67,7 +69,8 @@ export function page() {
   if (r === derniere) return
   derniere = r
   gtag('set', lieu())
-  const [, nom, indicateur] = r.split('/')
+  // Au Sénat, le second niveau est une rubrique, pas un indicateur.
+  const [, nom, indicateur] = r.startsWith('/senat/') ? ['', r.slice(1).replace('/', '_')] : r.split('/')
   gtag('event', 'page_view', { section: nom || 'accueil', ...(indicateur && { metric: indicateur }) })
 }
 // Réglages d'affichage suivis : seulement ces valeurs-là, jamais un groupe, un lieu ou un texte saisi.

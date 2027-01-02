@@ -107,6 +107,7 @@ dist
 .cache/
 dist/
 public/data/
+public/senat/
 __pycache__/
 .venv/
 .ruff_cache/

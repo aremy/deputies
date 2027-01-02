@@ -6,6 +6,7 @@
     "data:fetch": "uv run pipeline/fetch.py",
     "data:build": "uv run pipeline/build.py",
     "data": "npm run data:fetch && npm run data:build",
+    "data:senat": "uv run pipeline/senat.py",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
